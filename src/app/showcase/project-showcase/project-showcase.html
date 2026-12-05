@@ -1,5 +1,6 @@
 <section class="showcase" [id]="project().id" [attr.aria-labelledby]="project().id + '-title'">
   <div class="container">
+    @if (!embedded()) {
     <header class="showcase__head" appReveal>
       <p class="label showcase__meta">
         <span>{{ project().number }}</span>
@@ -13,6 +14,7 @@
         }
       </ul>
     </header>
+    }
 
     <div #body class="showcase__body" [class.showcase__body--stacked]="stacked()" [class.showcase__body--flip]="flipped()">
       <div #demo class="showcase__demo">

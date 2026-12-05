@@ -34,6 +34,8 @@ export class ProjectShowcase {
 
   readonly project = input.required<Project>();
   readonly config = input.required<ProjectShowcaseConfig>();
+  /** Embedded under a project card that already shows the title, summary and stack. */
+  readonly embedded = input(false);
 
   private readonly stories = viewChildren<ElementRef<HTMLElement>>('story');
   private readonly body = viewChild<ElementRef<HTMLElement>>('body');

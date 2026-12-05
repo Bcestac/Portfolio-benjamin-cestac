@@ -193,3 +193,43 @@
   background: var(--panel);
   border-left: 2px solid var(--accent);
 }
+
+/* Text-only card (no screenshot): one full-width panel, two columns on desktop */
+.project--textual .project__body {
+  grid-column: 1/-1;
+  margin: 0;
+  gap: var(--space-6) var(--space-12);
+  padding: var(--space-8);
+  background: var(--panel-surface);
+  box-shadow: var(--highlight);
+}
+@media (min-width: 900px) {
+  .project--textual .project__body {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    align-content: start;
+  }
+  .project--textual .project__actions {
+    grid-column: 1/-1;
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--border);
+  }
+}
+.project__head {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+}
+.project__copy {
+  display: grid;
+  gap: var(--space-6);
+  align-content: start;
+}
+.project__copy h4 {
+  margin: 0 0 var(--space-2);
+  color: var(--accent-text);
+}
+.project__copy p {
+  color: var(--text-muted);
+  font-size: var(--fs-body);
+  max-width: 60ch;
+}

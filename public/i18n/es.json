@@ -32,8 +32,7 @@
     "guild": "Universidad",
     "zone": "Ubicación",
     "status": "Estado",
-    "start": "ENTRAR",
-    "hint": "o presioná Enter"
+    "start": "Iniciar"
   },
   "projects": {
     "heading": "Proyectos",
@@ -48,7 +47,10 @@
       "demo": "Demo",
       "inProgress": "En desarrollo",
       "screenshotPending": "Captura pendiente",
-      "solves": "Qué resuelve"
+      "solves": "Qué resuelve",
+      "built": "Cómo se hizo",
+      "viewDetail": "Ver detalle",
+      "hideDetail": "Ocultar detalle"
     },
     "items": {
       "learning-platform": {

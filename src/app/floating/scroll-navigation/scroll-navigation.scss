@@ -119,18 +119,20 @@
   outline-offset: 3px;
 }
 
-/* Technical monospaced label next to the active dot */
+/* Technical monospaced label next to the active dot. Set vertically so it lives in the page's
+   side margin instead of overlapping the content column. */
 .snav__label {
   position: absolute;
   top: 0;
-  right: 0.9rem;
+  right: 0.85rem;
   transform: translate(0.4rem, -50%);
+  writing-mode: vertical-rl;
   font-family: var(--font-mono);
   font-size: var(--fs-label);
   letter-spacing: 0.05em;
   white-space: nowrap;
   color: var(--text-muted);
-  padding: 0.12rem 0.4rem;
+  padding: 0.4rem 0.12rem;
   border-radius: 3px;
   background: color-mix(in srgb, var(--bg) 72%, transparent);
   opacity: 0;

@@ -135,9 +135,6 @@
 .intro__arrow {
   font-size: 0.7em;
 }
-.intro__hint {
-  margin: 0;
-}
 @keyframes glow-breathe {
   50% {
     box-shadow: var(--highlight), 0 0 2.5rem rgb(var(--glow-color)/0.45);
