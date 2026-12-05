@@ -2,6 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { Download, LucideAngularModule } from 'lucide-angular';
 import { LanguageService } from '../../core/services/language.service';
+import { ScrollService, SECTION_STOPS } from '../../core/services/scroll.service';
 import { PROFILE } from '../../data/profile.data';
 import { LanguageSwitch } from '../../shared/components/language-switch/language-switch';
 import { ThemeSwitch } from '../../shared/components/theme-switch/theme-switch';
@@ -20,6 +21,7 @@ interface NavLink {
 })
 export class Navbar {
   private readonly document = inject(DOCUMENT);
+  private readonly scroll = inject(ScrollService);
   protected readonly i18n = inject(LanguageService);
   protected readonly logo = PROFILE.logo;
   protected readonly icons = { Download };
@@ -32,13 +34,16 @@ export class Navbar {
     { id: 'contact', labelKey: 'nav.contact' },
   ];
 
-  protected readonly active = signal<string | null>(null);
+  private readonly verticalActive = signal<string | null>(null);
+  protected readonly active = computed(() => this.scroll.horizontal()
+    ? SECTION_STOPS[Math.floor(this.scroll.sectionPosition() + 0.001)]?.id
+    : this.verticalActive());
   protected readonly menuOpen = signal(false);
-  protected readonly scrolled = signal(false);
+  protected readonly scrolled = computed(() =>
+    (this.scroll.horizontal() ? this.scroll.scrollX() : this.scroll.scrollY()) > 8);
 
   constructor() {
     this.observeSections();
-    this.trackScroll();
 
     // Lock page scroll while the mobile menu is open.
     effect(() => {
@@ -62,8 +67,8 @@ export class Navbar {
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting) this.active.set(entry.target.id);
-          else if (this.active() === entry.target.id) this.active.set(null);
+          if (entry.isIntersecting) this.verticalActive.set(entry.target.id);
+          else if (this.verticalActive() === entry.target.id) this.verticalActive.set(null);
         }
       },
       { rootMargin: '-40% 0px -59% 0px' },
@@ -76,14 +81,5 @@ export class Navbar {
       }
     });
     inject(DestroyRef).onDestroy(() => observer.disconnect());
-  }
-
-  private trackScroll(): void {
-    const view = this.document.defaultView;
-    if (!view) return;
-    const update = () => this.scrolled.set(view.scrollY > 8);
-    view.addEventListener('scroll', update, { passive: true });
-    inject(DestroyRef).onDestroy(() => view.removeEventListener('scroll', update));
-    update();
   }
 }

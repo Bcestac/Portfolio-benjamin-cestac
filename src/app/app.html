@@ -1,16 +1,24 @@
 <a class="skip-link" href="#main">{{ i18n.t('nav.skip') }}</a>
-@if (immersive) {
+@if (immersive && !scroll.reducedMotion()) {
   <app-request-scene />
 }
 <app-navbar />
 
-<main id="main">
-  <app-intro />
-  <app-projects />
-  <app-about />
-  <app-tech-stack />
-  <app-contact />
+<main id="main" #viewport tabindex="-1">
+  <div class="portfolio-track" #track>
+    <app-intro />
+    <app-projects />
+    <app-about />
+    <app-tech-stack />
+    <app-contact>
+      @if (scroll.horizontal()) {
+        <app-footer />
+      }
+    </app-contact>
+  </div>
 </main>
 
-<app-footer />
+@if (!scroll.horizontal()) {
+  <app-footer />
+}
 <app-floating-controls />

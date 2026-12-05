@@ -1,3 +1,5 @@
+@use 'horizontal-navigation';
+
 :root {
   --font-heading:
     "Space Grotesk Variable",
@@ -290,6 +292,13 @@ html.lenis body {
 [appReveal].is-visible {
   opacity: 1;
   transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  [appReveal] {
+    opacity: 1;
+    transform: none;
+    transition: none !important;
+  }
 }
 body::before {
   content: "";

@@ -1,6 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
-import { ArrowUp, LucideAngularModule } from 'lucide-angular';
+import { ArrowLeft, ArrowUp, LucideAngularModule } from 'lucide-angular';
 import { LanguageService } from '../../core/services/language.service';
 import { ScrollService } from '../../core/services/scroll.service';
 
@@ -14,15 +14,18 @@ import { ScrollService } from '../../core/services/scroll.service';
 })
 export class BackToTop {
   private readonly document = inject(DOCUMENT);
-  private readonly scroll = inject(ScrollService);
+  protected readonly scroll = inject(ScrollService);
   protected readonly i18n = inject(LanguageService);
-  protected readonly ArrowUp = ArrowUp;
+  protected readonly icon = computed(() => this.scroll.horizontal() ? ArrowLeft : ArrowUp);
 
   private readonly pastHero = signal(false);
-  protected readonly visible = computed(() => this.pastHero());
+  protected readonly visible = computed(() => this.scroll.horizontal()
+    ? this.scroll.scrollX() > (this.document.defaultView?.innerWidth ?? 0) * 0.55
+    : this.pastHero());
 
   constructor() {
     effect(() => {
+      if (this.scroll.horizontal()) return;
       this.scroll.scrollY();
       const hero = this.document.getElementById('top');
       const vh = this.document.defaultView?.innerHeight ?? 0;
@@ -34,6 +37,10 @@ export class BackToTop {
   }
 
   protected goTop(): void {
+    if (this.scroll.horizontal()) {
+      this.scroll.goToAnchor('#top');
+      return;
+    }
     this.scroll.scrollTo(0);
   }
 }

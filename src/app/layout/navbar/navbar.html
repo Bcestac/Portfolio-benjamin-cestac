@@ -1,6 +1,7 @@
 <header class="navbar" [class.navbar--scrolled]="scrolled()" [class.navbar--open]="menuOpen()">
   <div class="container navbar__inner">
-    <a class="navbar__logo" href="#top" [attr.aria-label]="i18n.t('nav.home')" (click)="closeMenu()">
+    <a class="navbar__logo" href="#top" [attr.aria-label]="i18n.t('nav.home')"
+      [attr.aria-current]="active() === 'top' ? 'location' : null" (click)="closeMenu()">
       {{ logo }}<span class="navbar__dot">.</span>
     </a>
 

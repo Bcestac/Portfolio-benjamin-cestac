@@ -2,21 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, afterNextRender, computed, effect, inject, signal } from '@angular/core';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { LanguageService } from '../../core/services/language.service';
-import { ScrollService } from '../../core/services/scroll.service';
-
-interface Stop {
-  readonly id: string;
-  readonly labelKey: string;
-}
-
-/** Page sections in document order (ids match the real section elements). */
-const STOPS: readonly Stop[] = [
-  { id: 'top', labelKey: 'floating.nav.home' },
-  { id: 'work', labelKey: 'floating.nav.work' },
-  { id: 'about', labelKey: 'floating.nav.about' },
-  { id: 'stack', labelKey: 'floating.nav.stack' },
-  { id: 'contact', labelKey: 'floating.nav.contact' },
-];
+import { ScrollService, SECTION_STOPS } from '../../core/services/scroll.service';
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 
@@ -29,23 +15,31 @@ const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
   selector: 'app-scroll-navigation',
   templateUrl: './scroll-navigation.html',
   styleUrl: './scroll-navigation.scss',
+  host: { '[class.is-horizontal]': 'scroll.horizontal()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ScrollNavigation {
   private readonly document = inject(DOCUMENT);
-  private readonly scroll = inject(ScrollService);
+  protected readonly scroll = inject(ScrollService);
   protected readonly i18n = inject(LanguageService);
 
-  protected readonly stops = STOPS;
-  protected readonly last = STOPS.length - 1;
+  protected readonly stops = SECTION_STOPS;
+  protected readonly last = SECTION_STOPS.length - 1;
 
   /** Continuous position along the rail, 0..last. */
-  protected readonly position = signal(0);
+  private readonly verticalPosition = signal(0);
+  protected readonly position = computed(() => this.scroll.horizontal()
+    ? this.scroll.sectionPosition()
+    : this.verticalPosition());
   protected readonly fraction = computed(() => this.position() / this.last);
   /** The section currently being read: the one whose start the reading line has already passed. */
   protected readonly activeIndex = computed(() => Math.min(this.last, Math.floor(this.position() + 0.001)));
 
   private elements: (HTMLElement | null)[] = [];
+
+  protected label(stop: (typeof SECTION_STOPS)[number]): string {
+    return this.i18n.t(stop.id === 'work' && this.scroll.horizontal() ? 'floating.nav.projects' : stop.labelKey);
+  }
 
   constructor() {
     // Re-measure on every scroll tick (Lenis-synced via ScrollService.scrollY).
@@ -73,10 +67,11 @@ export class ScrollNavigation {
   }
 
   private measure(): void {
+    if (this.scroll.horizontal()) return;
     const view = this.document.defaultView;
     if (!view) return;
-    if (this.elements.length !== STOPS.length || this.elements.some((e) => !e)) {
-      this.elements = STOPS.map((s) => this.document.getElementById(s.id));
+    if (this.elements.length !== SECTION_STOPS.length || this.elements.some((e) => !e)) {
+      this.elements = SECTION_STOPS.map((s) => this.document.getElementById(s.id));
       if (this.elements.some((e) => !e)) return; // sections not rendered yet
     }
 
@@ -94,6 +89,6 @@ export class ScrollNavigation {
     const span = i < this.last ? tops[i + 1] - tops[i] : 0;
     const next = i < this.last && span > 0 ? i + clamp01((line - tops[i]) / span) : i;
 
-    if (Math.abs(next - this.position()) > 0.0004) this.position.set(next);
+    if (Math.abs(next - this.verticalPosition()) > 0.0004) this.verticalPosition.set(next);
   }
 }

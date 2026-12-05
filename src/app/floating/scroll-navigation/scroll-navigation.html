@@ -14,9 +14,9 @@
           [class.is-passed]="i < activeIndex()"
           [attr.aria-current]="i === activeIndex() ? 'location' : null"
         >
-          <span class="visually-hidden">{{ i18n.t(stop.labelKey) }}</span>
+          <span class="visually-hidden">{{ label(stop) }}</span>
           <span class="snav__dot" aria-hidden="true"></span>
-          <span class="snav__label" aria-hidden="true">// {{ i18n.t(stop.labelKey) }}</span>
+          <span class="snav__label" aria-hidden="true">// {{ label(stop) }}</span>
         </a>
       </li>
     }

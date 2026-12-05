@@ -1,9 +1,16 @@
 <footer class="footer">
   <div class="container footer__inner">
     <p class="label">© {{ year }} {{ name }}</p>
-    <button type="button" class="footer__top label" (click)="toTop()">
-      {{ i18n.t('footer.top') }}
-      <lucide-icon [img]="ArrowUp" [size]="14" [strokeWidth]="1.75" aria-hidden="true" />
-    </button>
+    @if (scroll.horizontal()) {
+      <a class="footer__top label" href="#top">
+        {{ i18n.t('floating.start') }}
+        <lucide-icon [img]="ArrowLeft" [size]="14" [strokeWidth]="1.75" aria-hidden="true" />
+      </a>
+    } @else {
+      <button type="button" class="footer__top label" (click)="toTop()">
+        {{ i18n.t('footer.top') }}
+        <lucide-icon [img]="ArrowUp" [size]="14" [strokeWidth]="1.75" aria-hidden="true" />
+      </button>
+    }
   </div>
 </footer>

@@ -38,10 +38,23 @@
     </dl>
 
     <div class="intro__start reveal" style="--i: 5">
-      <button type="button" class="intro__button" (click)="start()">
-        <span class="intro__arrow" aria-hidden="true">▶</span>
-        {{ i18n.t('intro.start') }}
-      </button>
+      @if (scroll.horizontal()) {
+        <a class="intro__button intro__explore" href="#work">
+          {{ i18n.t('floating.nav.explore') }}
+          <lucide-icon [img]="icons.ArrowRight" [size]="21" aria-hidden="true" />
+        </a>
+        @if (cvUrl(); as url) {
+          <a class="intro__cv label" [href]="url" download>
+            <lucide-icon [img]="icons.Download" [size]="16" aria-hidden="true" />
+            {{ i18n.t('hero.cv') }}
+          </a>
+        }
+      } @else {
+        <button type="button" class="intro__button" (click)="start()">
+          <span class="intro__arrow" aria-hidden="true">▶</span>
+          {{ i18n.t('intro.start') }}
+        </button>
+      }
     </div>
   </div>
 </section>

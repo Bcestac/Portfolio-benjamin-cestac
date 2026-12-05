@@ -19,7 +19,6 @@
 .fc__stack > * {
   pointer-events: auto;
 }
-/* The back-to-top slot only takes space while visible, so the like button never floats oddly */
 @media (max-width: 767px) {
   .fc__stack {
     gap: 0.6rem;

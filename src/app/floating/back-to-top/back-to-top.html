@@ -2,10 +2,10 @@
   type="button"
   class="top"
   [class.is-visible]="visible()"
-  [attr.aria-label]="i18n.t('floating.top')"
+  [attr.aria-label]="i18n.t(scroll.horizontal() ? 'floating.start' : 'floating.top')"
   [attr.tabindex]="visible() ? 0 : -1"
   [attr.aria-hidden]="visible() ? null : true"
   (click)="goTop()"
 >
-  <lucide-icon [img]="ArrowUp" [size]="18" [strokeWidth]="2.4"></lucide-icon>
+  <lucide-icon [img]="icon()" [size]="18" [strokeWidth]="2.4" aria-hidden="true"></lucide-icon>
 </button>

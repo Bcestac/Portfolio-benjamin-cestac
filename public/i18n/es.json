@@ -564,12 +564,15 @@
   "floating": {
     "nav": {
       "label": "Secciones de la página",
+      "explore": "Desplazate para explorar",
+      "projects": "proyectos",
       "home": "inicio",
       "work": "proyectos",
       "about": "sobre mí",
       "stack": "stack",
       "contact": "contacto"
     },
-    "top": "Volver arriba"
+    "top": "Volver arriba",
+    "start": "Volver al inicio"
   }
 }

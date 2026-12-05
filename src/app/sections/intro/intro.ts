@@ -1,6 +1,7 @@
 import { DOCUMENT } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, HostListener, afterNextRender, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, HostListener, afterNextRender, computed, effect, inject, signal } from '@angular/core';
 import { gsap } from 'gsap';
+import { ArrowRight, Download, LucideAngularModule } from 'lucide-angular';
 import { CapabilityService } from '../../core/services/capability.service';
 import { LanguageService } from '../../core/services/language.service';
 import { ScrollService } from '../../core/services/scroll.service';
@@ -9,6 +10,7 @@ import { PROFILE } from '../../data/profile.data';
 /** Title screen: the first thing a visitor sees. START sends the "request" into the tunnel. */
 @Component({
   selector: 'app-intro',
+  imports: [LucideAngularModule],
   templateUrl: './intro.html',
   styleUrl: './intro.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -16,20 +18,24 @@ import { PROFILE } from '../../data/profile.data';
 export class Intro {
   private readonly document = inject(DOCUMENT);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly scroll = inject(ScrollService);
+  protected readonly scroll = inject(ScrollService);
   protected readonly i18n = inject(LanguageService);
   protected readonly profile = PROFILE;
+  protected readonly icons = { ArrowRight, Download };
+  protected readonly cvUrl = computed(() => PROFILE.cv[this.i18n.lang()]);
 
   /** "Benjamín Cestac" -> ['Benjamín', 'Cestac'] */
   protected readonly nameParts = PROFILE.name.split(' ');
 
   constructor() {
     const capability = inject(CapabilityService);
-    const destroyRef = inject(DestroyRef);
+    const ready = signal(false);
+    afterNextRender(() => ready.set(true));
 
     // Scroll-linked exit: the title screen scales up and dissolves as the camera enters the tunnel.
-    afterNextRender(() => {
-      if (!capability.immersive) return;
+    effect((cleanup) => {
+      if (!ready() || this.scroll.horizontal() || !capability.immersive ||
+          this.scroll.reducedMotion()) return;
       const ctx = gsap.context(() => {
         gsap.to('.intro__frame', {
           scale: 1.12,
@@ -38,7 +44,7 @@ export class Intro {
           scrollTrigger: { trigger: this.host.nativeElement, start: 'top top', end: 'bottom 30%', scrub: true },
         });
       }, this.host.nativeElement);
-      destroyRef.onDestroy(() => ctx.revert());
+      cleanup(() => ctx.revert());
     });
   }
 
@@ -51,8 +57,8 @@ export class Intro {
   protected onEnter(event: Event): void {
     const view = this.document.defaultView;
     const target = event.target as HTMLElement | null;
-    if (!view || view.scrollY > view.innerHeight * 0.4) return;
-    if (target?.closest('a, button, input, textarea, select')) return; // keep native behaviour
+    if (!view || this.scroll.horizontal() || view.scrollY > view.innerHeight * 0.4) return;
+    if (target?.closest('a, button, input, textarea, select, [contenteditable], dialog')) return;
     this.start();
   }
 }

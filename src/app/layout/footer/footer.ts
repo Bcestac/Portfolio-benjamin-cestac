@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { ArrowUp, LucideAngularModule } from 'lucide-angular';
+import { ArrowLeft, ArrowUp, LucideAngularModule } from 'lucide-angular';
 import { LanguageService } from '../../core/services/language.service';
 import { ScrollService } from '../../core/services/scroll.service';
 import { PROFILE } from '../../data/profile.data';
@@ -12,11 +12,12 @@ import { PROFILE } from '../../data/profile.data';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Footer {
-  private readonly scroll = inject(ScrollService);
+  protected readonly scroll = inject(ScrollService);
   protected readonly i18n = inject(LanguageService);
   protected readonly name = PROFILE.name;
   protected readonly year = new Date().getFullYear();
   protected readonly ArrowUp = ArrowUp;
+  protected readonly ArrowLeft = ArrowLeft;
 
   protected toTop(): void {
     this.scroll.scrollTo(0);

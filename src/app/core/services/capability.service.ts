@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 
 /**
  * Decides whether the immersive (WebGL + smooth scroll) experience is appropriate.
- * Falls back to the plain 2D page for reduced motion, weak hardware or no WebGL.
+ * Keeps hardware detection separate from the live motion preference in ScrollService.
  */
 @Injectable({ providedIn: 'root' })
 export class CapabilityService {
@@ -11,7 +11,7 @@ export class CapabilityService {
   readonly lowPower = this.detectLowPower();
 
   /** True when the 3D scene should render. */
-  readonly immersive = !this.reducedMotion && this.webgl && !this.lowPower;
+  readonly immersive = this.webgl && !this.lowPower;
 
   private detectWebgl(): boolean {
     try {
