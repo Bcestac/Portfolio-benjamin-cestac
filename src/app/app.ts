@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { CapabilityService } from './core/services/capability.service';
 import { LanguageService } from './core/services/language.service';
 import { ScrollService } from './core/services/scroll.service';
+import { FloatingControls } from './floating/floating-controls/floating-controls';
 import { Footer } from './layout/footer/footer';
 import { Navbar } from './layout/navbar/navbar';
 import { RequestScene } from './scene/request-scene';
@@ -13,7 +14,7 @@ import { TechStack } from './sections/tech-stack/tech-stack';
 
 @Component({
   selector: 'app-root',
-  imports: [Navbar, Footer, RequestScene, Intro, Projects, About, TechStack, Contact],
+  imports: [Navbar, Footer, FloatingControls, RequestScene, Intro, Projects, About, TechStack, Contact],
   templateUrl: './app.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

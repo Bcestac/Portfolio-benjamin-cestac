@@ -1,0 +1,175 @@
+:host {
+  display: block;
+}
+
+/* Slow ambient deformation of the silhouette (same family of keyframes as the contact blob). */
+@keyframes blob-morph {
+  0%,
+  100% {
+    border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+  }
+  25% {
+    border-radius: 40% 60% 70% 30% / 40% 70% 30% 60%;
+  }
+  50% {
+    border-radius: 70% 30% 50% 50% / 30% 60% 40% 70%;
+  }
+  75% {
+    border-radius: 30% 70% 60% 40% / 60% 40% 50% 50%;
+  }
+}
+@keyframes heart-pop {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(0.6);
+  }
+  62% {
+    transform: scale(1.4) rotate(-8deg);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes heart-sink {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(0.72);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes ripple {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.7);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+.like {
+  --size: clamp(3.4rem, 3rem + 1.4vw, 4.25rem);
+  position: relative;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.05rem;
+  width: var(--size);
+  height: var(--size);
+  padding: 0;
+  border: 0;
+  color: var(--float-icon);
+  cursor: pointer;
+  background: var(--float-idle);
+  border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+  animation: blob-morph 9s ease-in-out infinite;
+  box-shadow:
+    inset 0 1px 0 var(--float-rim),
+    inset 0 -0.5rem 1rem rgb(0 0 0 / 0.18),
+    0 0.5rem 1.25rem rgb(var(--shadow-color) / 0.35),
+    0 0 1.4rem rgb(var(--glow-color) / calc(var(--float-glow-a) * 0.55));
+  transition:
+    transform 0.45s var(--ease-out),
+    box-shadow 0.45s var(--ease-out),
+    background 0.45s var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+/* Soft specular highlight so the blob reads as a volume, not a flat fill */
+.like::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at 30% 24%, rgb(255 255 255 / 0.34), transparent 52%);
+  pointer-events: none;
+}
+
+.like:hover {
+  transform: scale(1.08) translateY(-2px);
+  animation-duration: 4.5s;
+  box-shadow:
+    inset 0 1px 0 var(--float-rim),
+    inset 0 -0.5rem 1rem rgb(0 0 0 / 0.18),
+    0 0.75rem 1.5rem rgb(var(--shadow-color) / 0.4),
+    0 0 2.2rem rgb(var(--glow-color) / var(--float-glow-a));
+}
+.like:hover .like__heart {
+  transform: scale(1.12);
+}
+.like:active {
+  transform: scale(0.95);
+}
+.like:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+
+/* Liked: brighter electric gradient, filled heart, stronger halo */
+.like.is-liked {
+  background: var(--float-active);
+  box-shadow:
+    inset 0 1px 0 var(--float-rim),
+    inset 0 -0.5rem 1rem rgb(0 0 0 / 0.14),
+    0 0.5rem 1.25rem rgb(var(--shadow-color) / 0.3),
+    0 0 2.2rem rgb(var(--glow-color) / var(--float-glow-a)),
+    0 0 4rem rgb(var(--glow-color) / calc(var(--float-glow-a) * 0.5));
+}
+.like.is-liked .like__heart {
+  filter: drop-shadow(0 0 0.35rem rgb(255 255 255 / 0.6));
+}
+.like .like__heart ::ng-deep svg {
+  transition: fill 0.3s var(--ease-out);
+}
+/* lucide renders its <svg> outside this component's style scope, hence ng-deep (scoped under .like) */
+.like.is-liked .like__heart ::ng-deep svg {
+  fill: currentColor;
+}
+
+.like__heart {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  transition: transform 0.3s var(--ease-out);
+}
+.like__count {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.like__ripple {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 2px solid rgb(var(--glow-color) / 0.8);
+  opacity: 0;
+  pointer-events: none;
+}
+.like.pop-like .like__heart {
+  animation: heart-pop 0.55s var(--ease-out);
+}
+.like.pop-like .like__ripple {
+  animation: ripple 0.7s var(--ease-out);
+}
+.like.pop-unlike .like__heart {
+  animation: heart-sink 0.4s var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .like,
+  .like:hover {
+    animation: none;
+  }
+}

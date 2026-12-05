@@ -19,6 +19,9 @@ export class ScrollService {
   /** Whole-page scroll progress, 0..1. */
   readonly progress = signal(0);
 
+  /** Current scroll offset in px (Lenis-synced), for UI that follows the page. */
+  readonly scrollY = signal(0);
+
   init(): void {
     if (this.started) return;
     this.started = true;
@@ -34,7 +37,10 @@ export class ScrollService {
       trigger: document.documentElement,
       start: 0,
       end: 'max',
-      onUpdate: (self) => this.progress.set(self.progress),
+      onUpdate: (self) => {
+        this.progress.set(self.progress);
+        this.scrollY.set(self.scroll());
+      },
     });
   }
 

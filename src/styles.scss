@@ -75,6 +75,11 @@
   --scene-glow-opacity: 0.55;
   --scene-fog: #080b12;
   --scene-additive: 1;
+  --float-glow-a: 0.55;
+  --float-idle: linear-gradient(150deg, #2b57b8 0%, #1b3a85 55%, #122a63 100%);
+  --float-active: linear-gradient(150deg, #7db4ff 0%, #3b82f6 45%, #1d4ed8 100%);
+  --float-rim: rgb(147 197 253 / 0.35);
+  --float-icon: #ffffff;
 }
 :root[data-theme=light] {
   color-scheme: light;
@@ -114,6 +119,11 @@
   --scene-glow-opacity: 0.4;
   --scene-fog: #f4f7fc;
   --scene-additive: 0;
+  --float-glow-a: 0.3;
+  --float-idle: linear-gradient(150deg, #4f83e6 0%, #2f62cf 55%, #234fb0 100%);
+  --float-active: linear-gradient(150deg, #60a5fa 0%, #2563eb 50%, #1e40af 100%);
+  --float-rim: rgb(255 255 255 / 0.55);
+  --float-icon: #ffffff;
 }
 body {
   font-family: var(--font-body);

@@ -2,6 +2,8 @@
   display: block;
 }
 .intro {
+  /* The hero frame is scaled by scroll; clip it so it cannot widen the page on phones. */
+  overflow-x: clip;
   display: flex;
   min-height: 100svh;
   padding-top: var(--nav-height);

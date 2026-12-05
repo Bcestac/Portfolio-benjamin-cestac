@@ -558,5 +558,21 @@
       "server": "Server",
       "published": "published"
     }
+  },
+  "floating": {
+    "nav": {
+      "label": "Page sections",
+      "home": "home",
+      "work": "work",
+      "about": "about",
+      "stack": "stack",
+      "contact": "contact"
+    },
+    "like": {
+      "add": "Like this portfolio",
+      "remove": "Remove your like",
+      "hint": "Saved on this device"
+    },
+    "top": "Back to top"
   }
 }
