@@ -1,0 +1,14 @@
+<div class="language-switch" role="group" [attr.aria-label]="i18n.t('language.label')">
+  @for (lang of i18n.languages; track lang) {
+    <button
+      type="button"
+      class="language-switch__option"
+      [attr.lang]="lang"
+      [attr.aria-label]="i18n.t('language.' + lang)"
+      [attr.aria-pressed]="i18n.lang() === lang"
+      (click)="select(lang)"
+    >
+      {{ lang }}
+    </button>
+  }
+</div>

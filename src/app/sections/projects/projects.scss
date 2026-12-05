@@ -1,0 +1,13 @@
+:host {
+  display: block;
+}
+.projects {
+  padding-block: var(--space-section);
+}
+.projects__list {
+  display: grid;
+  gap: var(--space-section);
+  margin: var(--space-16) 0 0;
+  padding: 0;
+  list-style: none;
+}

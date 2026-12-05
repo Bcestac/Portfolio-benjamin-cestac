@@ -1,0 +1,44 @@
+<section class="showcase" [id]="project().id" [attr.aria-labelledby]="project().id + '-title'">
+  <div class="container">
+    <header class="showcase__head" appReveal>
+      <p class="label showcase__meta">
+        <span>{{ project().number }}</span>
+        <span>{{ i18n.t(key() + '.type') }}</span>
+      </p>
+      <h3 class="showcase__title" [id]="project().id + '-title'">{{ i18n.t(key() + '.name') }}</h3>
+      <p class="showcase__summary">{{ i18n.t(key() + '.summary') }}</p>
+      <ul class="showcase__tech" [attr.aria-label]="i18n.t('projects.labels.technologies')">
+        @for (name of techNames(); track name) {
+          <li><app-tech-badge [name]="name" /></li>
+        }
+      </ul>
+    </header>
+
+    <div #body class="showcase__body" [class.showcase__body--stacked]="stacked()" [class.showcase__body--flip]="flipped()">
+      <div #demo class="showcase__demo">
+        <app-stage-indicator
+          [stages]="indicatorStages()"
+          [active]="active()"
+          [progress]="progress()"
+          (selected)="goTo($event)"
+        />
+        <app-sticky-product-demo [config]="config()" [active]="active()" />
+      </div>
+
+      <ol class="showcase__stories">
+        @for (stage of config().stages; track stage.id; let i = $index) {
+          @if (!stacked() || active() === i) {
+            <li #story class="showcase__story">
+              <app-project-story
+                [key]="key() + '.stages.' + stage.id"
+                [number]="'0' + (i + 1)"
+                [active]="active() === i"
+                [dimInactive]="!stacked()"
+              />
+            </li>
+          }
+        }
+      </ol>
+    </div>
+  </div>
+</section>

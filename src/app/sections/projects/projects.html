@@ -1,0 +1,17 @@
+<section class="projects" id="work" aria-labelledby="work-title">
+  <div class="container">
+    <app-section-heading number="01" [title]="i18n.t('projects.heading')" headingId="work-title" />
+  </div>
+
+  <ol class="projects__list">
+    @for (project of projects; track project.id; let i = $index) {
+      @if (showcases[project.id]; as config) {
+        <li><app-project-showcase [project]="project" [config]="config" /></li>
+      } @else {
+        <li class="container" appReveal>
+          <app-project-card [project]="project" [reverse]="i % 2 === 1" />
+        </li>
+      }
+    }
+  </ol>
+</section>

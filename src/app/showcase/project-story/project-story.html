@@ -1,0 +1,23 @@
+<article class="story" [class.story--dim]="dimInactive() && !active()" [attr.aria-current]="active() ? 'step' : null">
+  <p class="label story__eyebrow">{{ number() }} — {{ i18n.t(key() + '.label') }}</p>
+  <h3 class="story__title">{{ i18n.t(key() + '.title') }}</h3>
+  <p class="story__summary">{{ i18n.t(key() + '.summary') }}</p>
+
+  <section class="story__block">
+    <h4 class="label">{{ i18n.t('showcase.contributions') }}</h4>
+    <ul>
+      @for (item of i18n.list(key() + '.contributions'); track item) {
+        <li>{{ item }}</li>
+      }
+    </ul>
+  </section>
+
+  <section class="story__block">
+    <h4 class="label">{{ i18n.t('showcase.decisions') }}</h4>
+    <ul>
+      @for (item of i18n.list(key() + '.decisions'); track item) {
+        <li>{{ item }}</li>
+      }
+    </ul>
+  </section>
+</article>

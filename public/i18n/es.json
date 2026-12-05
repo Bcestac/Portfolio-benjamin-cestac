@@ -1,0 +1,562 @@
+{
+  "nav": {
+    "work": "Proyectos",
+    "about": "Sobre mí",
+    "stack": "Stack",
+    "contact": "Contacto",
+    "menu": "Menú",
+    "close": "Cerrar menú",
+    "main": "Navegación principal",
+    "home": "Ir al inicio",
+    "skip": "Saltar al contenido"
+  },
+  "theme": {
+    "toLight": "Cambiar a tema claro",
+    "toDark": "Cambiar a tema oscuro"
+  },
+  "language": {
+    "label": "Idioma",
+    "en": "English",
+    "es": "Español"
+  },
+  "hero": {
+    "available": "Disponible para trabajar",
+    "unavailable": "No disponible por ahora",
+    "cv": "Descargar CV"
+  },
+  "intro": {
+    "player": "Portfolio 2026",
+    "class": "Rol",
+    "classValue": "Full Stack Developer",
+    "stack": "Stack principal",
+    "guild": "Universidad",
+    "zone": "Ubicación",
+    "status": "Estado",
+    "start": "ENTRAR",
+    "hint": "o presioná Enter"
+  },
+  "projects": {
+    "heading": "Proyectos",
+    "labels": {
+      "details": "Ver detalles",
+      "hide": "Ocultar detalles",
+      "problem": "El problema",
+      "contributions": "Mis contribuciones",
+      "challenges": "Desafíos técnicos",
+      "technologies": "Tecnologías",
+      "repo": "Repositorio",
+      "demo": "Demo",
+      "inProgress": "En desarrollo",
+      "screenshotPending": "Captura pendiente",
+      "solves": "Qué resuelve"
+    },
+    "items": {
+      "learning-platform": {
+        "name": "Plataforma Educativa Gamificada",
+        "type": "Proyecto académico colaborativo · Full Stack",
+        "summary": "Una plataforma educativa gamificada desarrollada por 112 personas en 12 microservicios. Trabajé en el motor de desafíos y los servicios que lo rodean.",
+        "problem": "Los estudiantes resuelven desafíos y ganan experiencia, mientras muchos equipos evolucionan servicios independientes a la vez. La corrección y las recompensas deben mantenerse consistentes entre todos.",
+        "contributions": [
+          "Motor de desafíos y gestión del ciclo de vida de los intentos.",
+          "Reglas de negocio para corrección y evaluación.",
+          "Cálculo proporcional de experiencia según rúbricas.",
+          "Idempotencia en recalificaciones y control de concurrencia.",
+          "Integración entre microservicios, incluyendo eventos Kafka de calificaciones y recompensas.",
+          "Migraciones de base de datos con Flyway.",
+          "Pruebas unitarias y de integración, y optimización de pipelines de CI/CD con GitHub Actions.",
+          "Componentes Angular reutilizables para el progreso del estudiante y la revisión docente."
+        ],
+        "challenges": [
+          "Mantener las recalificaciones idempotentes para que eventos repetidos no cambien el resultado dos veces.",
+          "Manejar intentos concurrentes sin corromper el estado.",
+          "Acordar contratos de API entre equipos y validar cambios entre servicios."
+        ],
+        "stages": {
+          "result": {
+            "label": "Resultados y XP",
+            "title": "Una nota que se puede rastrear",
+            "summary": "Tras un desafío práctico, el estudiante ve el veredicto, el motivo y cómo se ganó cada punto de XP, repartido por criterio de la rúbrica.",
+            "contributions": [
+              "Cálculo proporcional de XP a partir de criterios de rúbrica ponderados.",
+              "Desglose del resultado con la evidencia de cada criterio.",
+              "Componentes Angular reutilizables para la vista de resultado del estudiante."
+            ],
+            "decisions": [
+              "El XP se reparte proporcionalmente a cada criterio, así la barra y la tabla siempre suman lo mismo.",
+              "Las recorrecciones son idempotentes: repetir el mismo evento no cambia el resultado dos veces.",
+              "La corrección corre en un sandbox y con análisis estático; ambos alimentan la misma rúbrica."
+            ]
+          },
+          "attempt": {
+            "label": "Resolución",
+            "title": "Resolvelo en un espacio real",
+            "summary": "El estudiante trabaja sobre los archivos del desafío en un editor, guarda a medida que avanza y entrega cuando está listo. Entregar pide confirmación porque es definitivo.",
+            "contributions": [
+              "Motor de desafíos y gestión del ciclo de vida de los intentos.",
+              "Control de concurrencia, para que intentos simultáneos no corrompan el estado.",
+              "Componentes Angular reutilizables para el progreso del estudiante."
+            ],
+            "decisions": [
+              "Entregar es definitivo: después el espacio pasa a solo lectura.",
+              "La entrega toma el contenido actual de cada archivo, así no se pierde nada de lo escrito.",
+              "Esta demo usa datos locales de ejemplo: no se llama a ningún backend ni se guarda nada."
+            ]
+          },
+          "correction": {
+            "label": "Corrección",
+            "title": "Una corrección que no te hace esperar",
+            "summary": "La entrega se corrige en segundo plano. Elegí un resultado simulado para ver cómo se le explica cada estado al estudiante.",
+            "contributions": [
+              "Reglas de negocio de corrección y evaluación.",
+              "Eventos Kafka para actualizar corrección y recompensas.",
+              "Recorrección idempotente."
+            ],
+            "decisions": [
+              "La corrección corre en segundo plano y su resultado se conserva si el estudiante se va.",
+              "Un fallo de corrección no es una nota cero: el intento se puede recorregir.",
+              "La recorrección idempotente evita que un evento repetido cambie el resultado dos veces."
+            ]
+          }
+        }
+      },
+      "pokemon-deck-builder": {
+        "name": "Pokémon Deck Builder & Game Engine",
+        "type": "Proyecto académico · Full Stack",
+        "summary": "Aplicación full stack para armar mazos de cartas Pokémon y simular partidas contra bots u otros jugadores.",
+        "problem": "Un mazo válido implica verificar muchas reglas a la vez. La app las valida mientras armás el mazo y después te deja jugarlo.",
+        "contributions": [
+          "Catálogo de cartas con filtros de búsqueda y previsualización.",
+          "Creación y edición de mazos con validación de reglas en tiempo real.",
+          "Gestión de mazos personales.",
+          "Integración frontend/backend.",
+          "Motor de juego básico.",
+          "Partidas contra bots y entre jugadores.",
+          "Sincronización de sesiones y lobby."
+        ],
+        "challenges": [
+          "Modelar las reglas del juego en un motor básico.",
+          "Mantener sincronizados lobbies y sesiones entre jugadores.",
+          "Validar las reglas del mazo en tiempo real."
+        ],
+        "stages": {
+          "deck": {
+            "label": "Armado de mazos",
+            "title": "Un mazo que se valida solo",
+            "summary": "Buscá en el catálogo XY1, inspeccioná cualquier carta y armá un mazo. Las cartas se limitan según las reglas del juego al agregarlas, y un panel en vivo muestra qué reglas le faltan al mazo.",
+            "contributions": [
+              "Creación y edición de mazos con validación de reglas en tiempo real.",
+              "Gestión de mazos personales.",
+              "Integración entre frontend y backend."
+            ],
+            "decisions": [
+              "Las reglas viven en signals derivadas, así los chips y el botón de guardar se actualizan en cada cambio.",
+              "El límite de 4 copias excluye la Energía Básica, y las cartas AS TÁCTICO se limitan a una.",
+              "El catálogo se carga una sola vez desde la API pública pokemontcg.io, la misma fuente que usa el backend, y se busca de forma local."
+            ]
+          },
+          "match": {
+            "label": "Partida",
+            "title": "Una partida que se puede jugar",
+            "summary": "Turno a turno con cartas reales: adjuntar energía, retirar, pasar o atacar. Atacar termina el turno, Pin Missile lanza 4 monedas y la debilidad duplica el daño.",
+            "contributions": [
+              "Motor de juego básico.",
+              "Partidas contra bots y entre jugadores.",
+              "Modelado de las reglas del juego."
+            ],
+            "decisions": [
+              "Cada acción del jugador es una regla que valida el motor, así los botones solo se habilitan cuando la acción es legal.",
+              "Las monedas son un evento del motor: el cliente las anima, no las decide.",
+              "El turno del rival se simula localmente en esta demo."
+            ]
+          },
+          "realtime": {
+            "label": "Tiempo real",
+            "title": "Dos jugadores, un solo estado",
+            "summary": "Las acciones se publican a todos los jugadores conectados. Cuando alguien se cae, vuelve con el estado completo de la partida, no con un historial parcial.",
+            "contributions": [
+              "Sincronización de sesiones y lobby.",
+              "Integración entre frontend y backend."
+            ],
+            "decisions": [
+              "Cada jugador se suscribe a su propio canal de la partida y envía acciones por un único servicio WebSocket.",
+              "Al reconectar se recarga el estado completo, así no se pierde ninguna acción.",
+              "Los estados de conexión son los que muestra el juego: conectando, reconectando y perdida."
+            ]
+          }
+        }
+      }
+    }
+  },
+  "about": {
+    "heading": "Sobre mí",
+    "lead": "Soy estudiante de programación y desarrollo software full stack con Java, Spring Boot y Angular.",
+    "paragraphs": [
+      "Gran parte de mi experiencia viene de proyectos académicos colaborativos de gran escala: microservicios, APIs REST, integración orientada a eventos, testing automatizado y CI/CD.",
+      "Me gusta entender cómo encajan las partes de un sistema — reglas de negocio, contratos entre servicios, casos borde — y dejar código y documentación que la próxima persona pueda leer.",
+      "Uso herramientas de IA como asistente, no como autor: reviso, cuestiono y pruebo lo que producen."
+    ],
+    "facts": {
+      "education": {
+        "label": "Formación",
+        "value": "Tecnicatura Universitaria en Programación — UTN FRC, Córdoba"
+      },
+      "focus": {
+        "label": "Enfoque",
+        "value": "Full Stack: Angular, TypeScript, Java, Spring Boot"
+      },
+      "interest": {
+        "label": "Interés",
+        "value": "Arquitectura de software y resolución de problemas"
+      },
+      "teamwork": {
+        "label": "Trabajo en equipo",
+        "value": "Proyectos con muchos equipos y contratos de API compartidos"
+      },
+      "learning": {
+        "label": "Aprendizaje",
+        "value": "Continuo y práctico"
+      },
+      "ai": {
+        "label": "Herramientas de IA",
+        "value": "Uso crítico y responsable"
+      }
+    }
+  },
+  "stack": {
+    "heading": "Stack tecnológico",
+    "categories": {
+      "frontend": "Frontend",
+      "backend": "Backend",
+      "database": "Base de datos",
+      "devops": "Desarrollo y DevOps",
+      "architecture": "Arquitectura y prácticas"
+    }
+  },
+  "contact": {
+    "title": "Construyamos algo juntos",
+    "copy": "Copiar",
+    "copied": "Copiado"
+  },
+  "footer": {
+    "top": "Volver arriba"
+  },
+  "showcase": {
+    "nav": "Etapas del producto",
+    "progress": "Progreso en la demo del producto",
+    "contributions": "Qué construimos",
+    "decisions": "Decisiones técnicas",
+    "recreation": "Recreación interactiva · datos simulados"
+  },
+  "aq": {
+    "result": {
+      "challenge": "Verificador de paréntesis",
+      "type": "Práctico",
+      "attempt": "Intento 1 de 2",
+      "passedBadge": "Aprobado",
+      "failedBadge": "No aprobado",
+      "resultLabel": "Resultado del desafío",
+      "verdict": {
+        "passed": "Aprobaste el desafío.",
+        "failed": "No aprobaste el desafío.",
+        "detail": "Superaste los 60 puntos y cumpliste todas las condiciones."
+      },
+      "checks": {
+        "label": "Condiciones para aprobar",
+        "met": "Cumplida:",
+        "grade": "nota sobre el mínimo para aprobar",
+        "minimum": "Corrección sobre su mínimo"
+      },
+      "result": "Resultado del desafío",
+      "reward": "Recompensa",
+      "xpBar": "XP por criterio",
+      "xpHint": "Pasá el cursor o enfocá un segmento para ver su XP.",
+      "dimensions": {
+        "correctness": {
+          "name": "Corrección",
+          "evidence": [
+            "Pasaron 18 de 20 pruebas del sandbox.",
+            "Un caso borde (entrada nula) lanza una excepción."
+          ]
+        },
+        "performance": {
+          "name": "Rendimiento",
+          "evidence": [
+            "Promedio de 42 ms por prueba, un timeout con la entrada grande.",
+            "El reemplazo repetido de cadenas crece de forma cuadrática."
+          ]
+        },
+        "complexity": {
+          "name": "Complejidad",
+          "evidence": [
+            "Complejidad ciclomática 6, anidamiento 3."
+          ]
+        },
+        "style": {
+          "name": "Estilo",
+          "evidence": [
+            "Los nombres y la estructura son claros.",
+            "Falta documentación en el método público."
+          ]
+        }
+      },
+      "tablist": "Secciones del resultado",
+      "tabs": {
+        "breakdown": "Desglose del resultado",
+        "findings": "Hallazgos",
+        "delivery": "Revisión de la entrega"
+      },
+      "col": {
+        "criterion": "Criterio",
+        "weight": "Peso",
+        "achievement": "Logrado",
+        "contribution": "Aporte"
+      },
+      "source": {
+        "sandbox": "Medido ejecutando la entrega en un sandbox aislado.",
+        "static": "Medido con análisis estático del código entregado."
+      },
+      "total": "Total",
+      "formula": "nota = Σ peso × logrado ÷ 100 · XP por criterio = XP máx × sus puntos ÷ 100",
+      "filter": "Filtrar por severidad",
+      "severity": {
+        "ERROR": "Error",
+        "WARNING": "Advertencia",
+        "INFO": "Info"
+      },
+      "viewCode": "Ver en el código",
+      "line": "línea",
+      "findings": {
+        "npe": {
+          "message": "Una entrada nula lanza NullPointerException.",
+          "hint": "Devolvé false (o rechazala explícitamente) antes de usar la cadena."
+        },
+        "quadratic": {
+          "message": "Reemplazar pares en un bucle es cuadrático con entradas largas.",
+          "hint": "Una sola pasada con una pila lo mantiene lineal."
+        },
+        "nesting": {
+          "message": "Los bucles anidados dificultan seguir el flujo.",
+          "hint": "Extraé la eliminación de pares a un método auxiliar."
+        },
+        "alloc": {
+          "message": "Se crea un arreglo nuevo en cada iteración.",
+          "hint": "Subí la lista de pares a una constante."
+        },
+        "javadoc": {
+          "message": "El método público no tiene documentación.",
+          "hint": "Documentá la entrada y el valor devuelto."
+        }
+      },
+      "run": {
+        "tests": "Pruebas",
+        "time": "Tiempo prom.",
+        "timeouts": "Timeouts"
+      },
+      "pickMark": "Elegí un marcador en el código para leer su comentario."
+    },
+    "attempt": {
+      "title": "Espacio de solución",
+      "inProgress": "En curso",
+      "submitted": "Entregado",
+      "discard": "Descartar cambios",
+      "reset": "Restaurar originales",
+      "save": "Guardar",
+      "submit": "Entregar",
+      "again": "Reabrir (demo)",
+      "workspace": "Espacio de solución",
+      "files": "Archivos",
+      "unsavedDot": "Tiene cambios sin guardar",
+      "savedToast": "Guardado",
+      "status": {
+        "saved": "Todo guardado.",
+        "unsaved": "Tenés cambios sin guardar. Usá Guardar o Ctrl+S, o entregá para incluirlos.",
+        "readOnly": "Intento entregado: el espacio es de solo lectura."
+      },
+      "confirmTitle": "¿Entregar el intento?",
+      "confirmSubtitle": "Esta acción no se puede deshacer: no vas a poder guardar de nuevo después de entregar.",
+      "confirmBody": "Se entregará el contenido actual de todos los archivos del espacio.",
+      "cancel": "Cancelar",
+      "confirm": "Confirmar entrega"
+    },
+    "correction": {
+      "title": "Resultado de la entrega",
+      "simulate": "Resultado simulado",
+      "replay": "Repetir",
+      "timeline": "Progreso de la corrección",
+      "status": {
+        "evaluating": "Evaluando tu entrega...",
+        "completed": "Evaluación completada",
+        "noCompile": "La entrega no compila",
+        "error": "No se pudo evaluar la entrega"
+      },
+      "outcome": {
+        "completed": "Completada",
+        "noCompile": "No compila",
+        "error": "Error de corrección"
+      },
+      "stage": {
+        "received": "Entrega recibida",
+        "running": "Ejecutando las pruebas",
+        "publishing": "Publicando el resultado"
+      },
+      "waitingTitle": "Corrigiendo en segundo plano",
+      "waitingBody": "La corrección se ejecuta en segundo plano. No hace falta esperar en esta pantalla.",
+      "waitingHint": "Suele tardar unos minutos. Si cerrás la pantalla, el resultado se conserva y lo vas a ver al volver.",
+      "completedTitle": "Evaluación completada",
+      "passed": "Tu entrega pasó las pruebas automáticas del desafío.",
+      "grade": "Nota",
+      "reviewHint": "Podés ver el detalle por criterio en la corrección completa.",
+      "noCompileTitle": "Errores de compilación",
+      "noCompile": "Tu entrega tiene errores de compilación.",
+      "errorTitle": "Falló la corrección de este intento",
+      "errorBody": "El entorno de corrección no pudo evaluar la entrega. No es una nota cero: el intento se puede recorregir.",
+      "regrade": "Recorregir"
+    }
+  },
+  "pk": {
+    "deck": {
+      "title": "Deck Builder",
+      "cards": "Cartas",
+      "inDeck": "Copias en el mazo",
+      "add": "Agregar una copia de",
+      "panel": "Panel del mazo",
+      "name": "Nombre del mazo",
+      "draft": "Borrador en progreso",
+      "size": "Tamaño del mazo",
+      "cardsUnit": "cartas",
+      "group": {
+        "POKEMON": "Pokémon",
+        "TRAINER": "Entrenador",
+        "ENERGY": "Energía"
+      },
+      "removeOne": "Quitar una copia de",
+      "rule": {
+        "name": "Nombre",
+        "basic": "Min. 1 básico",
+        "ace": "AS TÁCTICO",
+        "copies": "Máx. 4 por carta"
+      },
+      "live": "Validación en vivo",
+      "ready": "Listo para guardar",
+      "pending": "pendiente(s)",
+      "error": {
+        "name": "El mazo debe tener un nombre.",
+        "total": "El mazo debe tener exactamente 60 cartas.",
+        "basic": "El mazo debe contener al menos un Pokémon Básico.",
+        "ace": "Solo podés tener 1 carta AS TÁCTICO en el mazo.",
+        "copies": "El mazo no puede tener más de 4 copias de la misma carta, salvo Energía Básica."
+      },
+      "save": "Guardar mazo",
+      "saved": "Mazo guardado (solo demo)",
+      "limit": {
+        "max": "El mazo ya tiene 60 cartas.",
+        "copies": "Máximo 4 copias de la misma carta.",
+        "ace": "Solo 1 carta AS TÁCTICO."
+      },
+      "search": "Buscar cartas",
+      "searchPlaceholder": "Buscá un Pokémon, entrenador o energía…",
+      "filter": "Filtrar por tipo de carta",
+      "f": {
+        "ALL": "Todas",
+        "POKEMON": "Pokémon",
+        "TRAINER": "Entrenador",
+        "ENERGY": "Energía"
+      },
+      "loading": "Cargando el catálogo XY1…",
+      "results": "cartas",
+      "offline": "Sin conexión: se muestran cartas de ejemplo. Reintentar",
+      "noResults": "Ninguna carta coincide con tu búsqueda.",
+      "more": "Ver más",
+      "inspect": "Ver",
+      "addToDeck": "Agregar al mazo",
+      "close": "Cerrar",
+      "evolves": "Evoluciona de",
+      "type": "Tipo",
+      "weakness": "Debilidad",
+      "retreat": "Retirada",
+      "rarity": "Rareza",
+      "ability": "Habilidad",
+      "toGo": "más para completar el mazo",
+      "over": "cartas de más",
+      "ruleOk": "Completo"
+    },
+    "match": {
+      "turn": "Turno",
+      "phase": "Principal",
+      "over": "Partida terminada",
+      "mine": "Tu turno",
+      "rival": "Turno del rival",
+      "history": "Historial",
+      "prizes": "Premios",
+      "active": "Activo",
+      "energy": "Energía",
+      "noEnergy": "Sin energía",
+      "attacks": "Ataques del Pokémon activo",
+      "attack": "Atacar",
+      "endsTurn": "Atacar termina tu turno.",
+      "cancel": "Cancelar",
+      "confirm": "Confirmar",
+      "actions": "Acciones del turno",
+      "attach": "Adjuntar energía",
+      "retreat": "Retirar",
+      "pass": "Pasar turno",
+      "log": {
+        "attach": "Tú adjuntaste energía.",
+        "retreat": "Tú retiraste a tu Pokémon activo.",
+        "pass": "Tú pasaste el turno.",
+        "attack": "Tú atacaste.",
+        "prize": "Tú tomaste un premio.",
+        "rivalAttack": "Rival atacó."
+      },
+      "logEmpty": "La partida recién comienza.",
+      "heads": "CARA",
+      "tails": "CRUZ",
+      "coinFor": "Pin Missile: 4 monedas",
+      "win": "Ganaste la partida",
+      "winText": "El rival se quedó sin Pokémon.",
+      "again": "Jugar de nuevo",
+      "weakness": "debilidad",
+      "pinText": "Lanzá 4 monedas. Este ataque hace 10 de daño por cada cara."
+    },
+    "rt": {
+      "title": "Partida en tiempo real",
+      "subtitle": "Cada acción llega a los dos jugadores. Cortá la conexión de uno y mirá cómo se recupera.",
+      "reset": "Reiniciar",
+      "flow": "Flujo de conexión",
+      "step": {
+        "connect": "Conectar al WebSocket",
+        "subscribe": "Suscribirse a la partida",
+        "publish": "Publicar acciones",
+        "reload": "Recargar el estado al reconectar"
+      },
+      "player": "Jugador",
+      "status": {
+        "connected": "Conectado",
+        "reconnecting": "Reconectando",
+        "lost": "Conexión perdida"
+      },
+      "lostText": "Se perdió la conexión con el servidor.",
+      "you": "Tú",
+      "rival": "Rival",
+      "action": {
+        "attach": "adjuntó energía.",
+        "attack": "atacó.",
+        "pass": "pasó el turno."
+      },
+      "missed": "acciones sin recibir",
+      "do": {
+        "attach": "Adjuntar energía",
+        "attack": "Atacar",
+        "pass": "Pasar turno"
+      },
+      "cut": "Cortar conexión",
+      "reconnect": "Reconectar",
+      "giveUp": "Se pierde la conexión",
+      "recovered": "Estado completo recargado al reconectar: no se pierde ninguna acción.",
+      "turnA": "Es el turno del jugador A.",
+      "turnB": "Es el turno del jugador B.",
+      "server": "Servidor",
+      "published": "publicadas"
+    }
+  }
+}

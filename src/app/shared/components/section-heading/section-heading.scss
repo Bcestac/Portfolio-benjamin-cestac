@@ -1,0 +1,18 @@
+:host {
+  display: block;
+}
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+.heading__title {
+  font-size: clamp(2.5rem, 1rem + 6vw, 6.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+}
+.heading__dot {
+  color: var(--accent);
+}

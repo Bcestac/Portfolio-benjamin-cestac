@@ -1,0 +1,62 @@
+<aq-frame>
+  <div class="screen">
+    <header class="top">
+      <div class="top__title">
+        <h2>{{ i18n.t('aq.attempt.title') }}</h2>
+        <span class="aq-badge">{{ i18n.t('aq.result.challenge') }}</span>
+        <span class="aq-badge" [class.aq-badge--success]="submitted()" [class.aq-badge--warning]="!submitted()">
+          {{ submitted() ? i18n.t('aq.attempt.submitted') : i18n.t('aq.attempt.inProgress') }}
+        </span>
+      </div>
+      <div class="actions">
+        <button type="button" class="aq-btn" [disabled]="submitted() || !dirty()" (click)="discard()">{{ i18n.t('aq.attempt.discard') }}</button>
+        <button type="button" class="aq-btn" [disabled]="submitted() || !changed()" (click)="restore()">{{ i18n.t('aq.attempt.reset') }}</button>
+        <button type="button" class="aq-btn" [disabled]="submitted() || !dirty()" (click)="save()">{{ i18n.t('aq.attempt.save') }}</button>
+        @if (submitted()) {
+          <button type="button" class="aq-btn aq-btn--primary" (click)="reopen()">{{ i18n.t('aq.attempt.again') }}</button>
+        } @else {
+          <button type="button" class="aq-btn aq-btn--primary" (click)="confirming.set(true)">{{ i18n.t('aq.attempt.submit') }}</button>
+        }
+      </div>
+    </header>
+
+    <div class="workspace aq-card" [formGroup]="form" role="group" [attr.aria-label]="i18n.t('aq.attempt.workspace')">
+      <ul class="tree" role="tablist" [attr.aria-label]="i18n.t('aq.attempt.files')" aria-orientation="vertical">
+        @for (f of files; track f.id) {
+          <li>
+            <button type="button" role="tab" class="tree__file num" [attr.aria-selected]="current() === f.id" (click)="select(f.id)">
+              {{ f.name }}
+              @if (value()[f.id] !== saved()[f.id]) { <span class="dot" [attr.title]="i18n.t('aq.attempt.unsavedDot')"></span> }
+            </button>
+          </li>
+        }
+      </ul>
+
+      <div class="editor">
+        @for (f of files; track f.id) {
+          @if (current() === f.id) {
+            <textarea [formControlName]="f.id" spellcheck="false" [attr.aria-label]="f.name" [attr.rows]="lines()" wrap="off"></textarea>
+          }
+        }
+      </div>
+    </div>
+
+    <p class="status" role="status" aria-live="polite" [class.is-warn]="status() === 'unsaved'">
+      {{ i18n.t('aq.attempt.status.' + status()) }}
+      @if (justSaved()) { <span class="ok">✓ {{ i18n.t('aq.attempt.savedToast') }}</span> }
+    </p>
+
+    @if (confirming()) {
+      <div class="scrim" (click)="confirming.set(false)"></div>
+      <div class="dialog aq-card" role="alertdialog" aria-modal="true" aria-labelledby="aq-submit-title" (keydown.escape)="confirming.set(false)">
+        <h3 id="aq-submit-title">{{ i18n.t('aq.attempt.confirmTitle') }}</h3>
+        <p class="muted">{{ i18n.t('aq.attempt.confirmSubtitle') }}</p>
+        <p>{{ i18n.t('aq.attempt.confirmBody') }}</p>
+        <div class="dialog__actions">
+          <button type="button" class="aq-btn" (click)="confirming.set(false)">{{ i18n.t('aq.attempt.cancel') }}</button>
+          <button type="button" class="aq-btn aq-btn--primary" autofocus (click)="confirm()">{{ i18n.t('aq.attempt.confirm') }}</button>
+        </div>
+      </div>
+    }
+  </div>
+</aq-frame>

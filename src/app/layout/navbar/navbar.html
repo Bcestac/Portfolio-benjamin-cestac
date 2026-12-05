@@ -1,0 +1,52 @@
+<header class="navbar" [class.navbar--scrolled]="scrolled()" [class.navbar--open]="menuOpen()">
+  <div class="container navbar__inner">
+    <a class="navbar__logo" href="#top" [attr.aria-label]="i18n.t('nav.home')" (click)="closeMenu()">
+      {{ logo }}<span class="navbar__dot">.</span>
+    </a>
+
+    <nav
+      id="primary-nav"
+      class="navbar__nav"
+      [class.navbar__nav--open]="menuOpen()"
+      [attr.aria-label]="i18n.t('nav.main')"
+    >
+      <ol class="navbar__list">
+        @for (link of links; track link.id; let i = $index) {
+          <li>
+            <a
+              class="navbar__link"
+              [href]="'#' + link.id"
+              [class.navbar__link--active]="active() === link.id"
+              [attr.aria-current]="active() === link.id ? 'location' : null"
+              (click)="closeMenu()"
+            >
+              <span class="navbar__index" aria-hidden="true">0{{ i + 1 }}</span>
+              {{ i18n.t(link.labelKey) }}
+            </a>
+          </li>
+        }
+      </ol>
+    </nav>
+
+    <div class="navbar__controls">
+      @if (cvUrl(); as url) {
+        <a class="navbar__cv" [href]="url" download [attr.aria-label]="i18n.t('hero.cv')">
+          <lucide-icon [img]="icons.Download" [size]="16" [strokeWidth]="1.75" aria-hidden="true" />
+          <span class="navbar__cv-text">{{ i18n.t('hero.cv') }}</span>
+        </a>
+      }
+      <app-language-switch />
+      <app-theme-switch />
+      <button
+        type="button"
+        class="navbar__toggle"
+        aria-controls="primary-nav"
+        [attr.aria-expanded]="menuOpen()"
+        [attr.aria-label]="menuOpen() ? i18n.t('nav.close') : i18n.t('nav.menu')"
+        (click)="toggleMenu()"
+      >
+        <span class="navbar__bars" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+</header>

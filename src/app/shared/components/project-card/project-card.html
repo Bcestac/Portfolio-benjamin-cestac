@@ -1,0 +1,99 @@
+<article class="project" [class.project--reverse]="reverse()" [attr.aria-labelledby]="'title-' + project().id">
+  <div class="project__visual">
+    @if (project().images[0]; as src) {
+      <img class="project__image" [src]="'images/projects/' + src" [alt]="i18n.t(key() + '.name')" loading="lazy" />
+    } @else {
+      <div class="project__placeholder" aria-hidden="true">
+        <span class="project__big-number">{{ project().number }}</span>
+        <span class="label">{{ i18n.t('projects.labels.screenshotPending') }}</span>
+      </div>
+    }
+  </div>
+
+  <div class="project__body">
+    <p class="label project__meta">
+      <span>{{ project().number }}</span>
+      <span>{{ i18n.t(key() + '.type') }}</span>
+      @if (project().status === 'in-progress') {
+        <span class="project__status">{{ i18n.t('projects.labels.inProgress') }}</span>
+      }
+    </p>
+
+    <h3 class="project__title" [id]="'title-' + project().id">{{ i18n.t(key() + '.name') }}</h3>
+    <p class="project__summary">{{ i18n.t(key() + '.summary') }}</p>
+
+    <ul class="project__tech" [attr.aria-label]="i18n.t('projects.labels.technologies')">
+      @for (name of techNames(); track name) {
+        <li><app-tech-badge [name]="name" /></li>
+      }
+    </ul>
+
+    <div class="project__actions">
+      <button
+        type="button"
+        class="project__toggle"
+        [attr.aria-expanded]="expanded()"
+        [attr.aria-controls]="detailsId()"
+        (click)="toggle()"
+      >
+        {{ expanded() ? i18n.t('projects.labels.hide') : i18n.t('projects.labels.details') }}
+        <lucide-icon
+          class="project__chevron"
+          [class.project__chevron--open]="expanded()"
+          [img]="icons.ChevronDown"
+          [size]="18"
+          [strokeWidth]="1.75"
+          aria-hidden="true"
+        />
+      </button>
+
+      @if (project().repositoryUrl; as url) {
+        <a class="project__link" [href]="url" target="_blank" rel="noopener noreferrer">
+          {{ i18n.t('projects.labels.repo') }}
+          <lucide-icon [img]="icons.ArrowUpRight" [size]="16" [strokeWidth]="1.75" aria-hidden="true" />
+        </a>
+      }
+      @if (project().demoUrl; as url) {
+        <a class="project__link" [href]="url" target="_blank" rel="noopener noreferrer">
+          {{ i18n.t('projects.labels.demo') }}
+          <lucide-icon [img]="icons.ArrowUpRight" [size]="16" [strokeWidth]="1.75" aria-hidden="true" />
+        </a>
+      }
+    </div>
+  </div>
+
+  <div
+    class="project__details"
+    [id]="detailsId()"
+    [class.project__details--open]="expanded()"
+    role="region"
+    [attr.aria-labelledby]="'title-' + project().id"
+    [attr.inert]="expanded() ? null : ''"
+  >
+    <div class="project__details-inner">
+      <section>
+        <h4 class="label">{{ i18n.t('projects.labels.problem') }}</h4>
+        <p>{{ i18n.t(key() + '.problem') }}</p>
+      </section>
+      <section>
+        <h4 class="label">{{ i18n.t('projects.labels.contributions') }}</h4>
+        <ul>
+          @for (item of i18n.list(key() + '.contributions'); track item) {
+            <li>{{ item }}</li>
+          }
+        </ul>
+      </section>
+      <section>
+        <h4 class="label">{{ i18n.t('projects.labels.challenges') }}</h4>
+        <ul>
+          @for (item of i18n.list(key() + '.challenges'); track item) {
+            <li>{{ item }}</li>
+          }
+        </ul>
+      </section>
+      @if (i18n.t(key() + '.note') !== key() + '.note') {
+        <p class="project__note label">{{ i18n.t(key() + '.note') }}</p>
+      }
+    </div>
+  </div>
+</article>

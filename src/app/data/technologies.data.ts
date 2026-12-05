@@ -1,0 +1,26 @@
+import { Technology } from '../core/models/technology.model';
+
+export const TECHNOLOGIES: readonly Technology[] = [
+  { id: 'angular', name: 'Angular', category: 'frontend' },
+  { id: 'typescript', name: 'TypeScript', category: 'frontend' },
+  { id: 'javascript', name: 'JavaScript', category: 'frontend' },
+  { id: 'html', name: 'HTML', category: 'frontend' },
+  { id: 'scss', name: 'CSS / SCSS', category: 'frontend' },
+  { id: 'java', name: 'Java', category: 'backend' },
+  { id: 'spring-boot', name: 'Spring Boot', category: 'backend' },
+  { id: 'rest', name: 'REST APIs', category: 'backend' },
+  { id: 'jpa', name: 'JPA / Hibernate', category: 'backend' },
+  { id: 'kafka', name: 'Kafka', category: 'backend' },
+  { id: 'sql', name: 'SQL', category: 'database' },
+  { id: 'postgresql', name: 'PostgreSQL', category: 'database' },
+  { id: 'flyway', name: 'Flyway', category: 'database' },
+  { id: 'git', name: 'Git', category: 'devops' },
+  { id: 'github', name: 'GitHub', category: 'devops' },
+  { id: 'github-actions', name: 'GitHub Actions', category: 'devops' },
+  { id: 'maven', name: 'Maven', category: 'devops' },
+  { id: 'docker', name: 'Docker', category: 'devops' },
+  { id: 'microservices', name: 'Microservices', category: 'architecture' },
+  { id: 'oop', name: 'Object-Oriented Programming', category: 'architecture' },
+  { id: 'testing', name: 'Automated Testing', category: 'architecture' },
+  { id: 'sdd', name: 'Spec-Driven Development (SDD)', category: 'architecture' },
+];

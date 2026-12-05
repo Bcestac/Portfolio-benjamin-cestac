@@ -1,0 +1,182 @@
+<aq-frame>
+  <div class="screen">
+    <header class="top">
+      <div class="top__title">
+        <h2>{{ i18n.t('aq.result.challenge') }}</h2>
+        <span class="aq-badge">{{ i18n.t('aq.result.type') }}</span>
+        <span class="aq-badge aq-badge--neutral">{{ i18n.t('aq.result.attempt') }}</span>
+      </div>
+      <span class="aq-badge" [class.aq-badge--success]="passed()" [class.aq-badge--danger]="!passed()">
+        {{ passed() ? i18n.t('aq.result.passedBadge') : i18n.t('aq.result.failedBadge') }}
+      </span>
+    </header>
+
+    <section class="result aq-card" [attr.aria-label]="i18n.t('aq.result.resultLabel')">
+      <div class="verdict">
+        <p class="verdict__text">{{ passed() ? i18n.t('aq.result.verdict.passed') : i18n.t('aq.result.verdict.failed') }}</p>
+        <p class="muted verdict__detail">{{ i18n.t('aq.result.verdict.detail') }}</p>
+        <ul class="checks" [attr.aria-label]="i18n.t('aq.result.checks.label')">
+          <li class="check"><span class="check__icon check__icon--ok" aria-hidden="true">✓</span><span>{{ i18n.t('aq.result.checks.met') }} {{ i18n.t('aq.result.checks.grade') }}</span><span class="num">{{ grade() }} &gt; {{ passMark }}</span></li>
+          <li class="check"><span class="check__icon check__icon--ok" aria-hidden="true">✓</span><span>{{ i18n.t('aq.result.checks.met') }} {{ i18n.t('aq.result.checks.minimum') }}</span><span class="num">90 ≥ 50</span></li>
+        </ul>
+      </div>
+
+      <div class="metrics">
+        <div class="metric">
+          <span class="metric__label">{{ i18n.t('aq.result.result') }}</span>
+          <span class="metric__value" [class.metric__value--pass]="passed()"><span class="big num">{{ grade() }}</span><span class="of num">/ 100</span></span>
+        </div>
+        <div class="metric">
+          <span class="metric__label">{{ i18n.t('aq.result.reward') }}</span>
+          <span class="metric__value metric__value--xp"><span class="coin" aria-hidden="true">★</span><span class="big num">+{{ totalXp() }}</span><span class="of">XP</span></span>
+        </div>
+      </div>
+
+      <div class="xp">
+        <div class="xp__labels" aria-hidden="true">
+          @for (r of rows(); track r.id) {
+            <span [style.flex-grow]="r.xp">{{ i18n.t('aq.result.dimensions.' + r.id + '.name') }} · {{ r.xp }} XP</span>
+          }
+        </div>
+        <div class="xp__bar" role="group" [attr.aria-label]="i18n.t('aq.result.xpBar')" (mouseleave)="activeSegment.set(null)">
+          @for (r of rows(); track r.id) {
+            <button
+              type="button"
+              class="xp__segment"
+              [class.is-active]="activeSegment() === r.id"
+              [style.flex-grow]="r.xp"
+              [style.--c]="r.color"
+              [attr.aria-label]="i18n.t('aq.result.dimensions.' + r.id + '.name') + ': +' + r.xp + ' XP'"
+              (mouseenter)="activeSegment.set(r.id)"
+              (focus)="activeSegment.set(r.id)"
+              (click)="activeSegment.set(r.id); openRow.set(r.id); tab.set('breakdown')"
+            ></button>
+          }
+        </div>
+        <p class="xp__active" role="status" aria-live="polite">
+          @if (active(); as a) {
+            <span class="xp__dot" [style.background]="a.color"></span>
+            <strong>{{ i18n.t('aq.result.dimensions.' + a.id + '.name') }}</strong>
+            <span class="num">+{{ a.xp }} XP</span>
+          } @else {
+            <span class="muted">{{ i18n.t('aq.result.xpHint') }}</span>
+          }
+        </p>
+      </div>
+    </section>
+
+    <div class="tabs" role="tablist" [attr.aria-label]="i18n.t('aq.result.tablist')" (keydown)="onTabKey($event)">
+      @for (t of tabs; track t) {
+        <button type="button" role="tab" class="tab" [id]="'aq-r-tab-' + t" [attr.aria-selected]="tab() === t" [attr.aria-controls]="'aq-r-panel-' + t" [attr.tabindex]="tab() === t ? 0 : -1" (click)="tab.set(t)">
+          {{ i18n.t('aq.result.tabs.' + t) }}
+          @if (t === 'findings') { <span class="count">{{ findings.length }}</span> }
+        </button>
+      }
+    </div>
+
+    <div class="panel" role="tabpanel" [id]="'aq-r-panel-' + tab()" [attr.aria-labelledby]="'aq-r-tab-' + tab()">
+      @switch (tab()) {
+        @case ('breakdown') {
+          <table class="table">
+            <thead>
+              <tr>
+                <th scope="col">{{ i18n.t('aq.result.col.criterion') }}</th>
+                <th scope="col" class="r">{{ i18n.t('aq.result.col.weight') }}</th>
+                <th scope="col" class="r">{{ i18n.t('aq.result.col.achievement') }}</th>
+                <th scope="col" class="r">{{ i18n.t('aq.result.col.contribution') }}</th>
+                <th scope="col" class="r">XP</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (r of rows(); track r.id) {
+                <tr [class.is-open]="openRow() === r.id" [class.is-hot]="activeSegment() === r.id">
+                  <th scope="row">
+                    <button type="button" class="row-btn" [attr.aria-expanded]="openRow() === r.id" [attr.aria-controls]="'aq-ev-' + r.id" (click)="toggleRow(r.id)">
+                      <span class="xp__dot" [style.background]="r.color"></span>{{ i18n.t('aq.result.dimensions.' + r.id + '.name') }}
+                    </button>
+                  </th>
+                  <td class="r num">{{ r.weight }}%</td>
+                  <td class="r num">{{ r.score }}%</td>
+                  <td class="r num">{{ r.points }}</td>
+                  <td class="r num strong">+{{ r.xp }}</td>
+                </tr>
+                @if (openRow() === r.id) {
+                  <tr class="evidence" [id]="'aq-ev-' + r.id">
+                    <td colspan="5">
+                      <p class="muted">{{ i18n.t('aq.result.source.' + r.source) }}</p>
+                      <ul>
+                        @for (line of i18n.list('aq.result.dimensions.' + r.id + '.evidence'); track line) { <li>{{ line }}</li> }
+                      </ul>
+                    </td>
+                  </tr>
+                }
+              }
+            </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row">{{ i18n.t('aq.result.total') }}</th>
+                <td class="r num">100%</td><td></td>
+                <td class="r num strong">{{ grade() }}</td>
+                <td class="r num strong">+{{ totalXp() }}</td>
+              </tr>
+            </tfoot>
+          </table>
+          <p class="muted formula">{{ i18n.t('aq.result.formula') }}</p>
+        }
+        @case ('findings') {
+          <div class="chips" role="group" [attr.aria-label]="i18n.t('aq.result.filter')">
+            @for (s of severities; track s) {
+              <button type="button" class="chip" [attr.aria-pressed]="filter() === s" (click)="toggleFilter(s)">{{ i18n.t('aq.result.severity.' + s) }} · {{ count(s) }}</button>
+            }
+          </div>
+          <ul class="findings">
+            @for (f of visibleFindings(); track f.id) {
+              <li class="finding" [attr.data-severity]="f.severity">
+                <div>
+                  <p class="finding__meta">
+                    <span class="aq-badge" [class.aq-badge--danger]="f.severity === 'ERROR'" [class.aq-badge--warning]="f.severity === 'WARNING'">{{ i18n.t('aq.result.severity.' + f.severity) }}</span>
+                    <span class="muted">{{ i18n.t('aq.result.dimensions.' + f.dimension + '.name') }} · {{ fileName }}:{{ f.line }}</span>
+                  </p>
+                  <p>{{ i18n.t('aq.result.findings.' + f.id + '.message') }}</p>
+                </div>
+                <button type="button" class="aq-btn aq-btn--link" (click)="showInCode(f.id)">{{ i18n.t('aq.result.viewCode') }}</button>
+              </li>
+            }
+          </ul>
+        }
+        @case ('delivery') {
+          <div class="delivery">
+            <div class="code" role="group" [attr.aria-label]="fileName">
+              <p class="code__file num">{{ fileName }}</p>
+              @for (l of codeLines; track l.n) {
+                <div class="line" [class.is-hit]="selected()?.line === l.n">
+                  <span class="ln num" aria-hidden="true">{{ l.n }}</span>
+                  <code>{{ l.text }}</code>
+                  <span class="marks">
+                    @for (f of l.marks; track f.id) {
+                      <button type="button" class="mark" [attr.data-severity]="f.severity" [attr.aria-pressed]="selectedFinding() === f.id" [attr.aria-label]="i18n.t('aq.result.findings.' + f.id + '.message')" (click)="selectedFinding.set(f.id)">!</button>
+                    }
+                  </span>
+                </div>
+              }
+            </div>
+            <aside class="comment aq-card" aria-live="polite">
+              @if (selected(); as f) {
+                <span class="aq-badge" [class.aq-badge--danger]="f.severity === 'ERROR'" [class.aq-badge--warning]="f.severity === 'WARNING'">{{ i18n.t('aq.result.severity.' + f.severity) }} · {{ i18n.t('aq.result.line') }} {{ f.line }}</span>
+                <p>{{ i18n.t('aq.result.findings.' + f.id + '.message') }}</p>
+                <p class="muted">{{ i18n.t('aq.result.findings.' + f.id + '.hint') }}</p>
+                <dl class="run">
+                  <div><dt>{{ i18n.t('aq.result.run.tests') }}</dt><dd class="num">{{ run.testsPassed }}/{{ run.testsTotal }}</dd></div>
+                  <div><dt>{{ i18n.t('aq.result.run.time') }}</dt><dd class="num">{{ run.avgMs }} ms</dd></div>
+                  <div><dt>{{ i18n.t('aq.result.run.timeouts') }}</dt><dd class="num">{{ run.timeouts }}</dd></div>
+                </dl>
+              } @else {
+                <p class="muted">{{ i18n.t('aq.result.pickMark') }}</p>
+              }
+            </aside>
+          </div>
+        }
+      }
+    </div>
+  </div>
+</aq-frame>

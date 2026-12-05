@@ -1,0 +1,161 @@
+<aq-frame>
+  <form class="screen" [formGroup]="form" (ngSubmit)="$event.preventDefault()" novalidate>
+    @if (saved(); as title) {
+      <div class="done" role="status">
+        <span class="done__icon" aria-hidden="true">✓</span>
+        <h2>{{ i18n.t('aq.config.savedTitle') }}</h2>
+        <p class="muted">{{ title }} — {{ i18n.t('aq.config.savedText') }}</p>
+        <button type="button" class="aq-btn aq-btn--primary" (click)="restart()">{{ i18n.t('aq.config.again') }}</button>
+      </div>
+    } @else {
+      <header class="head">
+        <h2>{{ i18n.t('aq.config.title') }}</h2>
+        <ol class="strip" [attr.aria-label]="i18n.t('aq.config.steps.label')">
+          @for (s of steps; track s; let i = $index) {
+            <li>
+              <button type="button" class="strip__step" [class.is-done]="i < reached() || (i === reached() && i < index())" [attr.aria-current]="index() === i ? 'step' : null" [disabled]="!canOpen(i)" (click)="go(i)">
+                <span class="strip__num num">{{ i + 1 }}</span>{{ i18n.t('aq.config.steps.' + s) }}
+              </button>
+            </li>
+          }
+        </ol>
+      </header>
+
+      <section class="body aq-card" [attr.aria-label]="i18n.t('aq.config.steps.' + step())">
+        @switch (step()) {
+          @case ('challenge') {
+            <div formGroupName="challenge" class="fields">
+              <h3>{{ i18n.t('aq.config.basics.title') }}</h3>
+              <label class="aq-field">
+                <span>{{ i18n.t('aq.config.basics.titleLabel') }} <span class="req">*</span></span>
+                <input type="text" formControlName="title" [attr.aria-invalid]="invalid('challenge', 'title')" [placeholder]="i18n.t('aq.config.basics.placeholder')" />
+                @if (invalid('challenge', 'title')) { <span class="error" role="alert">{{ i18n.t('aq.config.basics.titleRequired') }}</span> }
+              </label>
+              <fieldset class="types" [attr.aria-invalid]="invalid('challenge', 'type')">
+                <legend>{{ i18n.t('aq.config.basics.typeLabel') }} <span class="req">*</span></legend>
+                @for (t of ['theoretical', 'practical']; track t) {
+                  <label class="type" [class.is-on]="value().challenge?.type === t">
+                    <input type="radio" formControlName="type" [value]="t" />
+                    <strong>{{ i18n.t('aq.config.type.' + t + '.title') }}</strong>
+                    <span class="muted">{{ i18n.t('aq.config.type.' + t + '.text') }}</span>
+                  </label>
+                }
+                @if (invalid('challenge', 'type')) { <span class="error" role="alert">{{ i18n.t('aq.config.basics.typeRequired') }}</span> }
+              </fieldset>
+              <label class="aq-field">
+                <span>{{ i18n.t('aq.config.basics.description') }}</span>
+                <textarea formControlName="description" [placeholder]="i18n.t('aq.config.basics.descriptionPlaceholder')"></textarea>
+              </label>
+            </div>
+          }
+
+          @case ('rules') {
+            <div formGroupName="rules" class="fields fields--two">
+              <h3 class="span">{{ i18n.t('aq.config.rules.title') }}</h3>
+              <p class="muted span">{{ i18n.t('aq.config.rules.text') }}</p>
+              <fieldset class="diff span">
+                <legend>{{ i18n.t('aq.config.rules.difficulty') }}</legend>
+                @for (d of difficulties; track d.id) {
+                  <label class="type type--sm" [class.is-on]="value().rules?.difficulty === d.id">
+                    <input type="radio" formControlName="difficulty" [value]="d.id" />
+                    <strong>{{ i18n.t('aq.config.difficulty.' + d.id) }}</strong><span class="num muted">{{ d.xp }} XP</span>
+                  </label>
+                }
+              </fieldset>
+              <label class="aq-field">
+                <span>{{ i18n.t('aq.config.rules.threshold') }}</span>
+                <input type="number" formControlName="threshold" min="0" max="100" [attr.aria-invalid]="invalid('rules', 'threshold')" />
+                <span class="hint">{{ i18n.t('aq.config.rules.thresholdHint') }} {{ value().rules?.threshold }} / 100.</span>
+                @if (invalid('rules', 'threshold')) { <span class="error" role="alert">{{ i18n.t('aq.config.rules.thresholdRange') }}</span> }
+              </label>
+              <label class="aq-field">
+                <span>{{ i18n.t('aq.config.rules.lives') }}</span>
+                <select formControlName="lives">
+                  @for (l of ['NONE', 'STANDARD', 'RECOVERY']; track l) { <option [value]="l">{{ i18n.t('aq.config.lives.' + l) }}</option> }
+                </select>
+              </label>
+              <label class="aq-field">
+                <span>{{ i18n.t('aq.config.rules.retries') }}</span>
+                <input type="number" formControlName="retries" min="0" max="10" />
+              </label>
+              <label class="aq-field">
+                <span>{{ i18n.t('aq.config.rules.time') }}</span>
+                <input type="number" formControlName="timeLimit" min="1" [placeholder]="i18n.t('aq.config.noLimit')" />
+                <span class="hint">{{ i18n.t('aq.config.rules.timeHint') }}</span>
+              </label>
+            </div>
+          }
+
+          @case ('course') {
+            <div formGroupName="course" class="fields fields--two">
+              <h3 class="span">{{ i18n.t('aq.config.course.title') }}</h3>
+              <p class="muted span">{{ i18n.t('aq.config.course.text') }}</p>
+              <label class="aq-field"><span>{{ i18n.t('aq.config.course.opens') }}</span><input type="date" formControlName="opens" /><span class="hint">{{ i18n.t('aq.config.course.opensHint') }}</span></label>
+              <label class="aq-field"><span>{{ i18n.t('aq.config.course.closes') }}</span><input type="date" formControlName="closes" /><span class="hint">{{ i18n.t('aq.config.course.closesHint') }}</span></label>
+              <label class="check span">
+                <input type="checkbox" formControlName="mandatory" />
+                <span><strong>{{ i18n.t('aq.config.course.mandatory') }}</strong><span class="muted"> — {{ i18n.t('aq.config.course.mandatoryHint') }}</span></span>
+              </label>
+            </div>
+          }
+
+          @case ('content') {
+            <div formGroupName="content" class="fields">
+              @if (isPractical()) {
+                <h3>{{ i18n.t('aq.config.content.practicalTitle') }}</h3>
+                <p class="muted">{{ i18n.t('aq.config.content.practicalText') }}</p>
+                <div class="techs" role="group" [attr.aria-label]="i18n.t('aq.config.content.technologies')">
+                  @for (t of technologies; track t) {
+                    <button type="button" class="tech" [attr.aria-pressed]="hasTech(t)" (click)="toggleTech(t)">{{ t }}</button>
+                  }
+                </div>
+                @if (tried() === 'content' && !stepValid()) { <span class="error" role="alert">{{ i18n.t('aq.config.content.technologyMissing') }}</span> }
+              } @else {
+                <h3>{{ i18n.t('aq.config.content.theoreticalTitle') }}</h3>
+                <p class="muted">{{ i18n.t('aq.config.content.theoreticalText') }}</p>
+                <ol formArrayName="questions" class="questions">
+                  @for (q of questions.controls; track $index; let i = $index) {
+                    <li>
+                      <input type="text" [formControlName]="i" [attr.aria-label]="i18n.t('aq.config.content.question') + ' ' + (i + 1)" [placeholder]="i18n.t('aq.config.content.question') + ' ' + (i + 1)" />
+                      <button type="button" class="aq-btn" (click)="removeQuestion(i)" [attr.aria-label]="i18n.t('aq.config.content.remove')">×</button>
+                    </li>
+                  }
+                </ol>
+                <button type="button" class="aq-btn" (click)="addQuestion()">+ {{ i18n.t('aq.config.content.add') }}</button>
+                @if (tried() === 'content' && !stepValid()) { <span class="error" role="alert">{{ i18n.t('aq.config.content.questionMissing') }}</span> }
+              }
+            </div>
+          }
+
+          @case ('review') {
+            <div class="fields">
+              <h3>{{ i18n.t('aq.config.review.title') }}</h3>
+              <dl class="summary">
+                @for (row of summary(); track row.label) {
+                  <div class="summary__row">
+                    <dt class="muted">{{ i18n.t('aq.config.review.' + row.label) }}</dt>
+                    <dd>{{ row.value || '—' }}</dd>
+                    <button type="button" class="aq-btn aq-btn--link" (click)="go(steps.indexOf(row.step))">{{ i18n.t('aq.config.review.change') }}</button>
+                  </div>
+                }
+              </dl>
+              <p class="muted">{{ i18n.t('aq.config.review.next') }}</p>
+            </div>
+          }
+        }
+      </section>
+
+      <footer class="foot">
+        <p class="blocked" role="status">{{ showErrors() && !stepValid() ? i18n.t('aq.config.blocked') : '' }}</p>
+        <div class="foot__actions">
+          <button type="button" class="aq-btn" [disabled]="index() === 0" (click)="back()">{{ i18n.t('aq.config.back') }}</button>
+          @if (step() === 'review') {
+            <button type="button" class="aq-btn aq-btn--primary" [disabled]="saving()" (click)="finish()">{{ saving() ? i18n.t('aq.config.saving') : i18n.t('aq.config.save') }}</button>
+          } @else {
+            <button type="button" class="aq-btn aq-btn--primary" (click)="next()">{{ i18n.t('aq.config.next') }}</button>
+          }
+        </div>
+      </footer>
+    }
+  </form>
+</aq-frame>

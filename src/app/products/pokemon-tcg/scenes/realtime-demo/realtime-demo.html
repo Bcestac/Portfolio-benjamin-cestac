@@ -1,0 +1,66 @@
+<pk-frame>
+  <div class="screen">
+    <header class="head">
+      <div>
+        <h2>{{ i18n.t('pk.rt.title') }}</h2>
+        <p class="muted">{{ i18n.t('pk.rt.subtitle') }}</p>
+      </div>
+      <button type="button" class="pk-btn small" (click)="reset()">{{ i18n.t('pk.rt.reset') }}</button>
+    </header>
+
+    <div class="stage">
+      @for (v of views(); track v.player; let i = $index) {
+        <section class="client" [class.is-turn]="turn() === v.player" [class.is-off]="v.status !== 'connected'" [style.order]="i === 0 ? 1 : 3" [attr.aria-label]="i18n.t('pk.rt.player') + ' ' + v.player">
+          <header class="client__head">
+            <strong>{{ i18n.t('pk.rt.player') }} {{ v.player }}</strong>
+            <span class="state" [attr.data-status]="v.status"><i aria-hidden="true"></i>{{ i18n.t('pk.rt.status.' + v.status) }}</span>
+          </header>
+
+          <div class="client__top">
+            @if (image(v.player); as src) { <img class="client__card" [src]="src" [alt]="mons[v.player]" width="245" height="342" /> }
+            <ul class="log" [attr.aria-label]="i18n.t('pk.match.history')">
+              @for (e of v.entries; track $index) {
+                <li [class.me]="e.by === v.player"><span class="who">{{ who(v.player, e) }}</span>{{ i18n.t('pk.rt.action.' + e.action) }}</li>
+              } @empty { <li class="muted">{{ i18n.t('pk.match.logEmpty') }}</li> }
+            </ul>
+          </div>
+
+          @if (v.status === 'reconnecting') {
+            <p class="conn" role="status">{{ i18n.t('pk.rt.status.reconnecting') }}…</p>
+          } @else if (v.status === 'lost') {
+            <p class="conn conn--lost" role="alert">{{ i18n.t('pk.rt.lostText') }}</p>
+          } @else if (v.behind > 0) {
+            <p class="conn conn--lost" role="status">{{ v.behind }} {{ i18n.t('pk.rt.missed') }}</p>
+          }
+
+          <div class="btns">
+            @for (a of actions; track a) {
+              <button type="button" class="pk-btn pk-btn--blue small" [disabled]="turn() !== v.player || v.status !== 'connected'" (click)="act(v.player, a)">{{ i18n.t('pk.rt.do.' + a) }}</button>
+            }
+          </div>
+          <div class="btns">
+            @if (v.status === 'connected') {
+              <button type="button" class="pk-btn small" (click)="drop(v.player)">{{ i18n.t('pk.rt.cut') }}</button>
+            } @else {
+              <button type="button" class="pk-btn pk-btn--yellow small" (click)="reconnect(v.player)">{{ i18n.t('pk.rt.reconnect') }}</button>
+              @if (v.status === 'reconnecting') { <button type="button" class="pk-btn small" (click)="lose(v.player)">{{ i18n.t('pk.rt.giveUp') }}</button> }
+            }
+          </div>
+        </section>
+      }
+
+      <div class="server" style="order: 2">
+        <div class="server__node">
+          <strong>{{ i18n.t('pk.rt.server') }}</strong>
+          <span class="num">{{ server().length }} {{ i18n.t('pk.rt.published') }}</span>
+        </div>
+        @for (n of [pulse()]; track n) { @if (n > 0) { <span class="packet packet--l" aria-hidden="true"></span><span class="packet packet--r" aria-hidden="true"></span> } }
+        <ol class="flow" [attr.aria-label]="i18n.t('pk.rt.flow')">
+          @for (s of steps; track s; let i = $index) { <li><span class="num">{{ i + 1 }}</span>{{ i18n.t('pk.rt.step.' + s) }}</li> }
+        </ol>
+      </div>
+    </div>
+
+    <p class="foot" role="status" aria-live="polite">{{ recovered() ? i18n.t('pk.rt.recovered') : turn() === 'A' ? i18n.t('pk.rt.turnA') : i18n.t('pk.rt.turnB') }}</p>
+  </div>
+</pk-frame>

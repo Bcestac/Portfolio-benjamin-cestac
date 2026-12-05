@@ -1,0 +1,14 @@
+<div class="viewport" role="group" [attr.aria-label]="label() || productName()">
+  <div class="viewport__bar" aria-hidden="true">
+    <span class="viewport__dots"><i></i><i></i><i></i></span>
+    <span class="viewport__title">{{ productName() }}</span>
+    <span class="viewport__tag">{{ i18n.t('showcase.recreation') }}</span>
+  </div>
+  <div #screen class="viewport__screen" tabindex="-1">
+    <div class="viewport__sizer" [style.width.px]="width() * scale()" [style.height.px]="height() * scale()">
+      <div class="viewport__canvas" [style.width.px]="width()" [style.height.px]="height()" [style.transform]="'scale(' + scale() + ')'">
+        <ng-content />
+      </div>
+    </div>
+  </div>
+</div>
