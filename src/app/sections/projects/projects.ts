@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, Injector, afterNextRender, inject, signal } from '@angular/core';
-import { ChevronUp, LucideAngularModule } from 'lucide-angular';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ArrowLeft, ChevronUp, LucideAngularModule } from 'lucide-angular';
 import { LanguageService } from '../../core/services/language.service';
 import { ScrollService } from '../../core/services/scroll.service';
 import { PROJECTS } from '../../data/projects.data';
@@ -29,9 +28,9 @@ export class Projects {
   protected readonly i18n = inject(LanguageService);
   protected readonly projects = PROJECTS;
   protected readonly showcases = SHOWCASES;
-  protected readonly icons = { ChevronUp };
+  protected readonly icons = { ArrowLeft, ChevronUp };
 
-  private readonly scroll = inject(ScrollService);
+  protected readonly scroll = inject(ScrollService);
   private readonly injector = inject(Injector);
   private readonly open = signal<Readonly<Record<string, boolean>>>({});
 
@@ -44,8 +43,15 @@ export class Projects {
     // The demo is mounted/unmounted: let the page recompute pinned/sticky triggers and offsets.
     afterNextRender(
       () => {
-        ScrollTrigger.refresh();
-        if (value) this.scroll.scrollTo(`#detail-${id}`, -(this.navOffset() + 16));
+        this.scroll.refresh();
+        if (!value) return;
+        const detail = document.getElementById(`detail-${id}`);
+        if (!detail) return;
+        if (this.scroll.horizontal()) {
+          const firstStage = detail.querySelector<HTMLButtonElement>('app-stage-indicator button');
+          if (firstStage) this.scroll.focus(firstStage);
+        }
+        this.scroll.scrollTo(detail, this.scroll.horizontal() ? 0 : -(this.navOffset() + 16));
       },
       { injector: this.injector },
     );
@@ -54,7 +60,17 @@ export class Projects {
   /** Close from the end of the demo and bring the visitor back to the card. */
   protected close(id: string): void {
     this.setOpen(id, false);
-    afterNextRender(() => this.scroll.scrollTo(`#card-${id}`, -(this.navOffset() + 16)), { injector: this.injector });
+    afterNextRender(() => {
+      const card = document.getElementById(`card-${id}`);
+      if (!card) return;
+      if (this.scroll.horizontal()) {
+        const toggle = card.querySelector<HTMLButtonElement>('button[aria-expanded]');
+        if (toggle) this.scroll.focus(toggle);
+        this.scroll.scrollTo(card, 0, true);
+      } else {
+        this.scroll.scrollTo(card, -(this.navOffset() + 16));
+      }
+    }, { injector: this.injector });
   }
 
   private navOffset(): number {

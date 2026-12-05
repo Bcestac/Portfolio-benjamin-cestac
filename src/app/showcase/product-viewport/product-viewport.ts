@@ -1,5 +1,6 @@
 import { LanguageService } from '../../core/services/language.service';
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, inject, input, signal, viewChild } from '@angular/core';
+import { ScrollService } from '../../core/services/scroll.service';
 
 /**
  * Minimal browser-style window that shows a product screen at its design size and scales it to the
@@ -14,6 +15,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRe
 })
 export class ProductViewport {
   protected readonly i18n = inject(LanguageService);
+  protected readonly scroll = inject(ScrollService);
   readonly width = input.required<number>();
   readonly height = input.required<number>();
   readonly productName = input.required<string>();

@@ -6,7 +6,6 @@ import { Injectable } from '@angular/core';
  */
 @Injectable({ providedIn: 'root' })
 export class CapabilityService {
-  readonly reducedMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   readonly webgl = this.detectWebgl();
   readonly lowPower = this.detectLowPower();
 

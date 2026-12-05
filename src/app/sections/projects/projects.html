@@ -17,14 +17,24 @@
         </div>
 
         @if (isOpen(project.id) && showcases[project.id]; as config) {
-          <div class="projects__detail" [id]="'detail-' + project.id">
-            <app-project-showcase [project]="project" [config]="config" [embedded]="true" />
-            <div class="container projects__close">
-              <button type="button" class="projects__close-btn" (click)="close(project.id)">
-                {{ i18n.t('projects.labels.hideDetail') }}
-                <lucide-icon [img]="icons.ChevronUp" [size]="18" [strokeWidth]="1.75" aria-hidden="true" />
-              </button>
-            </div>
+          <div class="projects__detail" [id]="'detail-' + project.id"
+            role="region" [attr.aria-labelledby]="'title-' + project.id">
+            <app-project-showcase [project]="project" [config]="config" [embedded]="true">
+              @if (scroll.horizontal()) {
+                <button demo-actions type="button" class="projects__close-btn" (click)="close(project.id)">
+                  <lucide-icon [img]="icons.ArrowLeft" [size]="18" [strokeWidth]="1.75" aria-hidden="true" />
+                  {{ i18n.t('projects.labels.hideDetail') }}
+                </button>
+              }
+            </app-project-showcase>
+            @if (!scroll.horizontal()) {
+              <div class="container projects__close">
+                <button type="button" class="projects__close-btn" (click)="close(project.id)">
+                  {{ i18n.t('projects.labels.hideDetail') }}
+                  <lucide-icon [img]="icons.ChevronUp" [size]="18" [strokeWidth]="1.75" aria-hidden="true" />
+                </button>
+              </div>
+            }
           </div>
         }
       </li>

@@ -1,4 +1,5 @@
-<section class="showcase" [id]="project().id" [attr.aria-labelledby]="project().id + '-title'">
+<section class="showcase" [id]="project().id"
+  [attr.aria-labelledby]="embedded() ? 'title-' + project().id : project().id + '-title'">
   <div class="container">
     @if (!embedded()) {
     <header class="showcase__head" appReveal>
@@ -24,13 +25,15 @@
           [progress]="progress()"
           (selected)="goTo($event)"
         />
-        <app-sticky-product-demo [config]="config()" [active]="active()" />
+        <app-sticky-product-demo data-demo-input [config]="config()" [active]="active()" />
+        <ng-content select="[demo-actions]" />
       </div>
 
       <ol class="showcase__stories">
         @for (stage of config().stages; track stage.id; let i = $index) {
           @if (!stacked() || active() === i) {
-            <li #story class="showcase__story">
+            <li #story class="showcase__story"
+              [attr.tabindex]="scroll.horizontal() && active() === i ? 0 : null">
               <app-project-story
                 [key]="key() + '.stages.' + stage.id"
                 [number]="'0' + (i + 1)"

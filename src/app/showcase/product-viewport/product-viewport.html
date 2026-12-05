@@ -4,7 +4,8 @@
     <span class="viewport__title">{{ productName() }}</span>
     <span class="viewport__tag">{{ i18n.t('showcase.recreation') }}</span>
   </div>
-  <div #screen class="viewport__screen" tabindex="-1">
+  <div #screen class="viewport__screen" [attr.tabindex]="scroll.horizontal() ? 0 : -1"
+    [attr.aria-label]="scroll.horizontal() ? productName() : null">
     <div class="viewport__sizer" [style.width.px]="width() * scale()" [style.height.px]="height() * scale()">
       <div class="viewport__canvas" [style.width.px]="width()" [style.height.px]="height()" [style.transform]="'scale(' + scale() + ')'">
         <ng-content />

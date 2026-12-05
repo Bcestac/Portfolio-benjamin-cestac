@@ -3,7 +3,6 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Project } from '../../core/models/project.model';
 import { LanguageService } from '../../core/services/language.service';
-import { CapabilityService } from '../../core/services/capability.service';
 import { ScrollService } from '../../core/services/scroll.service';
 import { TECHNOLOGIES } from '../../data/technologies.data';
 import { TechBadge } from '../../shared/components/tech-badge/tech-badge';
@@ -26,10 +25,9 @@ import { StickyProductDemo } from '../sticky-product-demo/sticky-product-demo';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProjectShowcase {
-  private readonly scroll = inject(ScrollService);
+  protected readonly scroll = inject(ScrollService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly injector = inject(Injector);
-  private readonly capability = inject(CapabilityService);
   protected readonly i18n = inject(LanguageService);
 
   readonly project = input.required<Project>();
@@ -40,17 +38,30 @@ export class ProjectShowcase {
   private readonly stories = viewChildren<ElementRef<HTMLElement>>('story');
   private readonly body = viewChild<ElementRef<HTMLElement>>('body');
   private readonly demo = viewChild<ElementRef<HTMLElement>>('demo');
+  private readonly stageRange = computed(() => {
+    if (!this.ready() || !this.scroll.horizontal()) return;
+    this.scroll.horizontalLayout();
+    const body = this.body()?.nativeElement;
+    const stories = this.stories();
+    if (!body || !stories.length) return;
+    return {
+      start: this.scroll.leftOf(body),
+      step: stories[0].nativeElement.getBoundingClientRect().width,
+      last: stories.length - 1,
+    };
+  });
 
   protected readonly active = signal(0);
   protected readonly progress = signal(0);
   /** Small screens: no pinning, one stage at a time. */
-  protected readonly stacked = signal(typeof matchMedia === 'function' && !matchMedia('(min-width: 1024px)').matches);
+  private readonly narrow = signal(!matchMedia('(min-width: 1024px)').matches);
+  protected readonly stacked = computed(() => !this.scroll.horizontal() &&
+    (this.narrow() || this.scroll.reducedMotion()));
   private readonly ready = signal(false);
   private ctx?: gsap.Context;
 
   /** Desktop: screen and text swap sides on every other stage. */
-  protected readonly flipped = computed(() => !this.stacked() && this.active() % 2 === 1);
-  private wasFlipped = false;
+  protected readonly flipped = computed(() => !this.scroll.horizontal() && !this.stacked() && this.active() % 2 === 1);
 
   protected readonly key = computed(() => this.config().i18nKey);
   protected readonly indicatorStages = computed(() =>
@@ -63,7 +74,7 @@ export class ProjectShowcase {
   constructor() {
     afterNextRender(() => {
       const mq = window.matchMedia('(min-width: 1024px)');
-      const update = () => this.stacked.set(!mq.matches);
+      const update = () => this.narrow.set(!mq.matches);
       update();
       mq.addEventListener('change', update);
       this.destroyRef.onDestroy(() => mq.removeEventListener('change', update));
@@ -73,8 +84,18 @@ export class ProjectShowcase {
     // (Re)build the scroll triggers whenever the layout mode changes.
     effect(() => {
       const stacked = this.stacked();
+      const horizontal = this.scroll.horizontal();
       if (!this.ready()) return;
-      untracked(() => this.build(stacked));
+      untracked(() => this.build(stacked || horizontal));
+    });
+
+    effect(() => {
+      const range = this.stageRange();
+      if (!range || !range.step) return;
+      const { start, step, last } = range;
+      const position = Math.min(last, Math.max(0, (this.scroll.scrollX() - start) / step));
+      this.active.set(Math.round(position));
+      this.progress.set(last ? position / last : 1);
     });
 
     effect(() => {
@@ -85,28 +106,38 @@ export class ProjectShowcase {
     });
 
     // FLIP: when the sides swap, slide the screen and the texts from where they were.
-    effect(() => {
+    let wasFlipped = false;
+    effect((cleanup) => {
       const flipped = this.flipped();
-      if (flipped === this.wasFlipped) return;
-      this.wasFlipped = flipped;
+      if (flipped === wasFlipped) return;
+      wasFlipped = flipped;
+      if (this.scroll.horizontal() || this.scroll.reducedMotion()) return;
       const els = [this.demo()?.nativeElement, this.stories()[0]?.nativeElement?.parentElement].filter((e): e is HTMLElement => !!e);
       const first = els.map((e) => e.getBoundingClientRect().left);
-      const reduced = this.capability.reducedMotion;
-      afterNextRender(
+      let animation: gsap.Context | undefined;
+      const render = afterNextRender(
         () => {
-          if (reduced) return;
-          els.forEach((e, i) =>
+          animation = gsap.context(() => els.forEach((e, i) =>
             gsap.fromTo(e, { x: first[i] - e.getBoundingClientRect().left }, { x: 0, duration: 0.7, ease: 'power3.out', clearProps: 'transform' }),
-          );
+          ));
         },
         { injector: this.injector },
       );
+      cleanup(() => {
+        render.destroy();
+        animation?.revert();
+      });
     });
 
     this.destroyRef.onDestroy(() => this.ctx?.revert());
   }
 
   protected goTo(index: number): void {
+    if (this.scroll.horizontal()) {
+      const range = this.stageRange();
+      if (range) this.scroll.scrollTo(range.start + index * range.step);
+      return;
+    }
     this.active.set(index);
     if (this.stacked()) return;
     const story = this.stories()[index]?.nativeElement;
