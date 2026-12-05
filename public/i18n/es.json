@@ -568,11 +568,6 @@
       "stack": "stack",
       "contact": "contacto"
     },
-    "like": {
-      "add": "Me gusta este portfolio",
-      "remove": "Quitar tu me gusta",
-      "hint": "Guardado en este dispositivo"
-    },
     "top": "Volver arriba"
   }
 }
