@@ -53,8 +53,20 @@
 
 .terminal__body {
   display: grid;
-  gap: var(--space-4);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4) var(--space-6);
   padding: var(--space-6);
+}
+
+@media (min-width: 700px) {
+  .terminal__body {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .terminal__field--wide,
+  .terminal__actions,
+  .terminal__status {
+    grid-column: 1 / -1;
+  }
 }
 
 .terminal__field {
@@ -70,7 +82,7 @@
 }
 
 .terminal__field--invalid {
-  border-bottom-color: var(--border-strong);
+  border-bottom-color: var(--accent-text);
 }
 
 .terminal__field--last {

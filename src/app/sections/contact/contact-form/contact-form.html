@@ -45,7 +45,7 @@
           (input)="onInput('name', $event)"
           (blur)="markTouched('name')"
         />
-        @if (showNameError() && nameErrorKey(); as fieldErrorKey) {
+        @if (showNameError() && visibleError(nameErrorKey()); as fieldErrorKey) {
           <p id="cf-name-error" class="terminal__error" role="alert">
             <span>{{ i18n.t(fieldErrorKey) }}</span>
           </p>
@@ -76,7 +76,7 @@
           (input)="onInput('email', $event)"
           (blur)="markTouched('email')"
         />
-        @if (showEmailError() && emailErrorKey(); as fieldErrorKey) {
+        @if (showEmailError() && visibleError(emailErrorKey()); as fieldErrorKey) {
           <p id="cf-email-error" class="terminal__error" role="alert">
             <span>{{ i18n.t(fieldErrorKey) }}</span>
           </p>
@@ -84,7 +84,7 @@
       </div>
     </div>
 
-    <div class="terminal__field" [class.terminal__field--invalid]="showSubjectError()">
+    <div class="terminal__field terminal__field--wide" [class.terminal__field--invalid]="showSubjectError()">
       <div class="terminal__control">
         <label class="terminal__label" for="cf-subject">
           {{ i18n.t('contact.form.fields.subject.label') }}
@@ -106,7 +106,7 @@
           (input)="onInput('subject', $event)"
           (blur)="markTouched('subject')"
         />
-        @if (showSubjectError() && subjectErrorKey(); as fieldErrorKey) {
+        @if (showSubjectError() && visibleError(subjectErrorKey()); as fieldErrorKey) {
           <p id="cf-subject-error" class="terminal__error" role="alert">
             <span>{{ i18n.t(fieldErrorKey) }}</span>
           </p>
@@ -114,7 +114,7 @@
       </div>
     </div>
 
-    <div class="terminal__field terminal__field--last" [class.terminal__field--invalid]="showMessageError()">
+    <div class="terminal__field terminal__field--wide terminal__field--last" [class.terminal__field--invalid]="showMessageError()">
       <div class="terminal__control">
         <div class="terminal__label-row">
           <label class="terminal__label" for="cf-message">
@@ -133,7 +133,7 @@
           #messageInput
           id="cf-message"
           name="message"
-          rows="4"
+          rows="3"
           class="terminal__input terminal__textarea"
           [readonly]="isSending()"
           [attr.maxlength]="limits.message"
@@ -145,7 +145,7 @@
           (input)="onInput('message', $event)"
           (blur)="markTouched('message')"
         ></textarea>
-        @if (showMessageError() && messageErrorKey(); as fieldErrorKey) {
+        @if (showMessageError() && visibleError(messageErrorKey()); as fieldErrorKey) {
           <p id="cf-message-error" class="terminal__error" role="alert">
             <span>{{ i18n.t(fieldErrorKey) }}</span>
           </p>

@@ -84,6 +84,11 @@ export class ContactForm {
 
   protected readonly isSending = computed(() => this.status() === 'sending');
 
+  /** Empty-field errors are redundant (the label and placeholder already say it); only the red underline shows. */
+  protected visibleError(key: string | null): string | null {
+    return key && !key.endsWith('Required') ? key : null;
+  }
+
   protected readonly nameErrorKey = computed<string | null>(() => {
     const value = this.name().trim();
     if (!value) return 'contact.form.errors.nameRequired';
