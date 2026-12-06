@@ -11,7 +11,6 @@ import {
   AlertTriangle,
   Check,
   Copy,
-  CornerDownLeft,
   LoaderCircle,
   LucideAngularModule,
   Mail,
@@ -47,7 +46,6 @@ export class ContactForm {
     AlertTriangle,
     Check,
     Copy,
-    CornerDownLeft,
     LoaderCircle,
     Mail,
   };

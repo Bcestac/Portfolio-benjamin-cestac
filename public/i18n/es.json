@@ -260,9 +260,9 @@
         }
       },
       "counter": "caracteres",
-      "submit": "enviar --mensaje",
+      "submit": "Enviar mensaje",
       "sending": "enviando...",
-      "hint": "Envío directo · sin redirecciones",
+      "hint": "Envío directo, sin salir de la página",
       "errors": {
         "nameRequired": "Ingresá tu nombre.",
         "nameInvalid": "El nombre debe ir en una sola línea (máx. 100 caracteres).",

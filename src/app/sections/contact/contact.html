@@ -11,6 +11,7 @@
       {{ profile.available ? i18n.t('hero.available') : i18n.t('hero.unavailable') }}
     </p>
 
+    <div class="contact__grid">
     <ul class="contact__list" appReveal style="--i: 2">
       <li class="contact__row">
         <a class="contact__link" [href]="'mailto:' + profile.email">
@@ -52,5 +53,6 @@
     </ul>
 
     <app-contact-form appReveal style="--i: 3" />
+    </div>
   </div>
 </section>

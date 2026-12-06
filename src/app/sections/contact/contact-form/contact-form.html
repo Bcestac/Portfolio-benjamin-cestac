@@ -1,11 +1,6 @@
 <div class="terminal" role="region" [attr.aria-label]="i18n.t('contact.form.regionLabel')">
   <div class="terminal__bar">
-    <p class="terminal__prompt-line">
-      <span class="terminal__handle">{{ handle }}</span>
-      <span class="terminal__path" aria-hidden="true">~</span>
-      <span class="terminal__sigil" aria-hidden="true">$</span>
-      <span class="terminal__cursor" aria-hidden="true"></span>
-    </p>
+    <p class="terminal__title">{{ i18n.t('contact.form.regionLabel') }}</p>
     <span class="terminal__badge label" aria-hidden="true">{{ i18n.t('contact.form.badge') }}</span>
   </div>
 
@@ -29,7 +24,6 @@
     </div>
 
     <div class="terminal__field" [class.terminal__field--invalid]="showNameError()">
-      <span class="terminal__prompt" aria-hidden="true">&gt;</span>
       <div class="terminal__control">
         <label class="terminal__label" for="cf-name">
           {{ i18n.t('contact.form.fields.name.label') }}
@@ -53,7 +47,6 @@
         />
         @if (showNameError() && nameErrorKey(); as fieldErrorKey) {
           <p id="cf-name-error" class="terminal__error" role="alert">
-            <span class="terminal__error-mark" aria-hidden="true">!</span>
             <span>{{ i18n.t(fieldErrorKey) }}</span>
           </p>
         }
@@ -61,7 +54,6 @@
     </div>
 
     <div class="terminal__field" [class.terminal__field--invalid]="showEmailError()">
-      <span class="terminal__prompt" aria-hidden="true">&gt;</span>
       <div class="terminal__control">
         <label class="terminal__label" for="cf-email">
           {{ i18n.t('contact.form.fields.email.label') }}
@@ -86,7 +78,6 @@
         />
         @if (showEmailError() && emailErrorKey(); as fieldErrorKey) {
           <p id="cf-email-error" class="terminal__error" role="alert">
-            <span class="terminal__error-mark" aria-hidden="true">!</span>
             <span>{{ i18n.t(fieldErrorKey) }}</span>
           </p>
         }
@@ -94,7 +85,6 @@
     </div>
 
     <div class="terminal__field" [class.terminal__field--invalid]="showSubjectError()">
-      <span class="terminal__prompt" aria-hidden="true">&gt;</span>
       <div class="terminal__control">
         <label class="terminal__label" for="cf-subject">
           {{ i18n.t('contact.form.fields.subject.label') }}
@@ -118,7 +108,6 @@
         />
         @if (showSubjectError() && subjectErrorKey(); as fieldErrorKey) {
           <p id="cf-subject-error" class="terminal__error" role="alert">
-            <span class="terminal__error-mark" aria-hidden="true">!</span>
             <span>{{ i18n.t(fieldErrorKey) }}</span>
           </p>
         }
@@ -126,7 +115,6 @@
     </div>
 
     <div class="terminal__field terminal__field--last" [class.terminal__field--invalid]="showMessageError()">
-      <span class="terminal__prompt" aria-hidden="true">&gt;</span>
       <div class="terminal__control">
         <div class="terminal__label-row">
           <label class="terminal__label" for="cf-message">
@@ -159,7 +147,6 @@
         ></textarea>
         @if (showMessageError() && messageErrorKey(); as fieldErrorKey) {
           <p id="cf-message-error" class="terminal__error" role="alert">
-            <span class="terminal__error-mark" aria-hidden="true">!</span>
             <span>{{ i18n.t(fieldErrorKey) }}</span>
           </p>
         }
@@ -173,7 +160,6 @@
         [class.terminal__submit--ready]="isValid() && !isSending()"
         [disabled]="isSending()"
       >
-        <span class="terminal__cmd-sigil" aria-hidden="true">$</span>
         <span>{{ isSending() ? i18n.t('contact.form.sending') : i18n.t('contact.form.submit') }}</span>
         @if (isSending()) {
           <lucide-icon
@@ -183,8 +169,6 @@
             [strokeWidth]="1.75"
             aria-hidden="true"
           />
-        } @else {
-          <lucide-icon [img]="icons.CornerDownLeft" [size]="15" [strokeWidth]="1.75" aria-hidden="true" />
         }
       </button>
 

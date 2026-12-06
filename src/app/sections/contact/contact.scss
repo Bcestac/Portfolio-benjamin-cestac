@@ -38,11 +38,22 @@
   background: var(--text-muted);
   animation: none;
 }
+.contact__grid {
+  display: grid;
+  gap: var(--space-6);
+  align-items: start;
+  margin-top: var(--space-4);
+}
+@media (min-width: 1024px) {
+  .contact__grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: var(--space-8);
+  }
+}
 .contact__list {
-  margin: var(--space-4) 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
-  max-width: 44rem;
   padding: var(--space-2) var(--space-8);
   background: var(--panel);
   border: 1px solid var(--border);
