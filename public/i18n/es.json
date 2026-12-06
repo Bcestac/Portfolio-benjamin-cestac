@@ -56,7 +56,7 @@
       "learning-platform": {
         "name": "Aulaquest",
         "type": "Proyecto académico colaborativo · Full Stack",
-        "summary": "Plataforma educativa que convierte los cursos en mundos interactivos: cada materia es un mapa de unidades y desafíos que se desbloquean paso a paso, con experiencia, monedas, recompensas y herramientas de IA para estudiantes, docentes e instituciones. Construida con microservicios por un equipo ágil de 100 integrantes. Trabajé en el motor de desafíos y los servicios que lo rodean.",
+        "summary": "Plataforma educativa que convierte los cursos en mundos interactivos: cada materia es un mapa de unidades y desafíos que se desbloquean paso a paso, con experiencia, monedas, recompensas y herramientas de IA para estudiantes, docentes e instituciones. Construida en 12 microservicios por un equipo ágil de 112 integrantes. Trabajé en el motor de desafíos y los servicios que lo rodean.",
         "problem": "Los alumnos abandonan con frecuencia el aula virtual donde estudian. Aulaquest deja todo en un mismo lugar: resuelven desafíos, reciben la corrección y ganan experiencia sin salir de la plataforma.",
         "contributions": [
           "Motor de desafíos y gestión del ciclo de vida de los intentos.",

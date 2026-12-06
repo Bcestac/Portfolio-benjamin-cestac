@@ -56,7 +56,7 @@
       "learning-platform": {
         "name": "Aulaquest",
         "type": "Collaborative academic project · Full Stack",
-        "summary": "Educational platform that turns courses into interactive worlds: each subject is a map of units and challenges that unlock step by step, with experience, coins, rewards and AI tools for students, teachers and institutions. Built as microservices by an agile team of 100 people. I worked on the challenge engine and the services around it.",
+        "summary": "Educational platform that turns courses into interactive worlds: each subject is a map of units and challenges that unlock step by step, with experience, coins, rewards and AI tools for students, teachers and institutions. Built as 12 microservices by an agile team of 112 people. I worked on the challenge engine and the services around it.",
         "problem": "Students often drop out of the virtual classroom where they study. Aulaquest keeps everything in one place: they solve challenges, get graded and earn experience without ever leaving the platform.",
         "contributions": [
           "Challenge engine and attempt lifecycle management.",
