@@ -237,7 +237,56 @@
   "contact": {
     "title": "Construyamos algo juntos",
     "copy": "Copiar",
-    "copied": "Copiado"
+    "copied": "Copiado",
+    "form": {
+      "regionLabel": "Formulario de contacto",
+      "badge": "DIRECTO",
+      "fields": {
+        "name": {
+          "label": "nombre",
+          "placeholder": "tu nombre"
+        },
+        "email": {
+          "label": "email",
+          "placeholder": "tu@ejemplo.com"
+        },
+        "subject": {
+          "label": "asunto",
+          "placeholder": "¿sobre qué querés hablar?"
+        },
+        "message": {
+          "label": "mensaje",
+          "placeholder": "escribí tu mensaje..."
+        }
+      },
+      "counter": "caracteres",
+      "submit": "enviar --mensaje",
+      "sending": "enviando...",
+      "hint": "Envío directo · sin redirecciones",
+      "errors": {
+        "nameRequired": "Ingresá tu nombre.",
+        "nameInvalid": "El nombre debe ir en una sola línea (máx. 100 caracteres).",
+        "emailRequired": "Ingresá tu correo electrónico.",
+        "emailInvalid": "Ingresá un correo electrónico válido.",
+        "subjectRequired": "Ingresá un asunto.",
+        "subjectInvalid": "El asunto debe ir en una sola línea (máx. 150 caracteres).",
+        "messageRequired": "Escribí un mensaje.",
+        "messageTooShort": "El mensaje es muy corto (mínimo 5 caracteres).",
+        "messageTooLong": "El mensaje supera el límite de 5000 caracteres."
+      },
+      "sent": {
+        "title": "Mensaje enviado.",
+        "detail": "Gracias por escribir — te respondo a tu correo pronto."
+      },
+      "error": {
+        "title": "No se pudo enviar el mensaje en este momento.",
+        "rateLimited": "Enviaste varios mensajes seguidos. Esperá unos minutos y volvé a intentar.",
+        "fallback": "También podés escribir al correo de arriba, copiarlo o abrir tu cliente de correo con este mensaje:",
+        "openMailto": "Abrir en cliente de correo",
+        "copyEmail": "Copiar correo",
+        "emailCopied": "Correo copiado"
+      }
+    }
   },
   "footer": {
     "top": "Volver arriba"
