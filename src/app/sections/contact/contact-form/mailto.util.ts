@@ -12,7 +12,7 @@ export const MESSAGE_MIN_LENGTH = 5;
 export const MESSAGE_MAX_LENGTH = 5000;
 const MAILTO_MESSAGE_FALLBACK_MAX = 1500;
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const EMAIL_PATTERN = /^(?!\.)(?!.*\.\.)[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}(?<!\.)@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,24}$/;
 const LINE_BREAK_PATTERN = /[\r\n]/;
 
 /**

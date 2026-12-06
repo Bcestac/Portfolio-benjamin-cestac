@@ -27,6 +27,9 @@ describe('mailto.util', () => {
     expect(isValidEmail('a@b.c')).toBe(false);
     expect(isValidEmail('a b@example.com')).toBe(false);
     expect(isValidEmail('ada@example.com\nBcc:evil@example.com')).toBe(false);
+    for (const bad of ['ada@@example.com', 'ada@example', 'ada@example..com', '.ada@example.com', 'ada.@example.com', 'ada..x@example.com', 'ada@-example.com', 'ada@example-.com', 'ada@example.c0m', 'ada@exa_mple.com', 'ada@example.com,other@example.com']) {
+      expect(isValidEmail(bad), bad).toBe(false);
+    }
   });
 
   it('encodes recipient, subject, body, and CRLF line breaks in fallback mailto URI', () => {

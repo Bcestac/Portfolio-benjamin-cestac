@@ -87,6 +87,9 @@ describe('api/contact', () => {
         'invalid_name',
       ],
       [{ name: 'Ada', email: 'bad-email', subject: 'Hi', message: 'Hello world' }, 'invalid_email'],
+      [{ name: 'Ada', email: 'ada@example..com', subject: 'Hi', message: 'Hello world' }, 'invalid_email'],
+      [{ name: 'Ada', email: 'ada@example.c0m', subject: 'Hi', message: 'Hello world' }, 'invalid_email'],
+      [{ name: 'Ada', email: 'a@b.com,c@d.com', subject: 'Hi', message: 'Hello world' }, 'invalid_email'],
       [
         { name: 'Ada', email: 'a@b.co', subject: 'Hi\r\nInjected', message: 'Hello world' },
         'invalid_subject',
