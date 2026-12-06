@@ -237,7 +237,56 @@
   "contact": {
     "title": "Let's build something together",
     "copy": "Copy",
-    "copied": "Copied"
+    "copied": "Copied",
+    "form": {
+      "regionLabel": "Contact form",
+      "badge": "DIRECT",
+      "fields": {
+        "name": {
+          "label": "name",
+          "placeholder": "your name"
+        },
+        "email": {
+          "label": "email",
+          "placeholder": "you@example.com"
+        },
+        "subject": {
+          "label": "subject",
+          "placeholder": "what's this about?"
+        },
+        "message": {
+          "label": "message",
+          "placeholder": "type your message..."
+        }
+      },
+      "counter": "characters",
+      "submit": "send --message",
+      "sending": "sending...",
+      "hint": "Direct delivery · no redirects",
+      "errors": {
+        "nameRequired": "Enter your name.",
+        "nameInvalid": "Name must be a single line (max 100 chars).",
+        "emailRequired": "Enter your email address.",
+        "emailInvalid": "Enter a valid email address.",
+        "subjectRequired": "Enter a subject.",
+        "subjectInvalid": "Subject must be a single line (max 150 chars).",
+        "messageRequired": "Write a message.",
+        "messageTooShort": "Message is too short (at least 5 characters).",
+        "messageTooLong": "Message exceeds the 5000 character limit."
+      },
+      "sent": {
+        "title": "Message sent.",
+        "detail": "Thanks for reaching out — I'll reply to your email soon."
+      },
+      "error": {
+        "title": "Could not send the message right now.",
+        "rateLimited": "Too many messages sent recently. Please wait a few minutes and try again.",
+        "fallback": "You can also write to the email above, copy it, or open your mail app with this message:",
+        "openMailto": "Open in mail app",
+        "copyEmail": "Copy email",
+        "emailCopied": "Email copied"
+      }
+    }
   },
   "footer": {
     "top": "Back to top"

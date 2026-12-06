@@ -3,10 +3,11 @@ import { ArrowUpRight, Check, Copy, Github, Linkedin, LucideAngularModule, Mail 
 import { LanguageService } from '../../core/services/language.service';
 import { PROFILE } from '../../data/profile.data';
 import { Reveal } from '../../shared/directives/reveal.directive';
+import { ContactForm } from './contact-form/contact-form';
 
 @Component({
   selector: 'app-contact',
-  imports: [LucideAngularModule, Reveal],
+  imports: [ContactForm, LucideAngularModule, Reveal],
   templateUrl: './contact.html',
   styleUrl: './contact.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

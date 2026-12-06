@@ -4,6 +4,8 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
+    "dev:api": "node --env-file-if-exists=.env.local scripts/dev-api.mjs",
+    "dev": "node scripts/dev.mjs",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test"
