@@ -54,10 +54,10 @@
     },
     "items": {
       "learning-platform": {
-        "name": "Plataforma Educativa Gamificada",
+        "name": "Aulaquest",
         "type": "Proyecto académico colaborativo · Full Stack",
         "summary": "Una plataforma educativa gamificada desarrollada por 112 personas en 12 microservicios. Trabajé en el motor de desafíos y los servicios que lo rodean.",
-        "problem": "Los estudiantes resuelven desafíos y ganan experiencia, mientras muchos equipos evolucionan servicios independientes a la vez. La corrección y las recompensas deben mantenerse consistentes entre todos.",
+        "problem": "Los alumnos abandonan con frecuencia el aula virtual donde estudian. Aulaquest deja todo en un mismo lugar: resuelven desafíos, reciben la corrección y ganan experiencia sin salir de la plataforma.",
         "contributions": [
           "Motor de desafíos y gestión del ciclo de vida de los intentos.",
           "Reglas de negocio para corrección y evaluación.",
