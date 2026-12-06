@@ -122,10 +122,10 @@
         }
       },
       "pokemon-deck-builder": {
-        "name": "Pokémon Deck Builder & Game Engine",
+        "name": "Pokémon TCG",
         "type": "Academic project · Full Stack",
         "summary": "A full stack app to build Pokémon card decks and simulate matches against bots or other players.",
-        "problem": "A legal deck means checking many rules at once. The app validates them while you build, then lets you play the deck.",
+        "problem": "Playing the TCG means knowing and respecting many rules: copy limits, deck size, energies, turns and damage. Building a deck or playing online without a tool that enforces them leads to illegal decks, invalid moves and out-of-sync matches. The app checks every rule as you build the deck and lets an engine decide which moves are legal, with the same state for both players.",
         "contributions": [
           "Card catalog with search filters and card preview.",
           "Deck creation and editing with real-time rule validation.",
@@ -240,7 +240,6 @@
     "copied": "Copied",
     "form": {
       "regionLabel": "Contact form",
-      "badge": "DIRECT",
       "fields": {
         "name": {
           "label": "name",

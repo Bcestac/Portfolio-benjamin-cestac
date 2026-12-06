@@ -122,10 +122,10 @@
         }
       },
       "pokemon-deck-builder": {
-        "name": "Pokémon Deck Builder & Game Engine",
+        "name": "Pokémon TCG",
         "type": "Proyecto académico · Full Stack",
         "summary": "Aplicación full stack para armar mazos de cartas Pokémon y simular partidas contra bots u otros jugadores.",
-        "problem": "Un mazo válido implica verificar muchas reglas a la vez. La app las valida mientras armás el mazo y después te deja jugarlo.",
+        "problem": "Jugar el TCG exige conocer y respetar muchas reglas: límites de copias, tamaño del mazo, energías, turnos y daño. Quien arma un mazo o juega online sin una herramienta que las aplique termina con mazos ilegales, jugadas inválidas y partidas que se desincronizan. La app valida cada regla mientras armás el mazo y deja que un motor decida qué jugadas son legales, con el mismo estado para ambos jugadores.",
         "contributions": [
           "Catálogo de cartas con filtros de búsqueda y previsualización.",
           "Creación y edición de mazos con validación de reglas en tiempo real.",
@@ -240,7 +240,6 @@
     "copied": "Copiado",
     "form": {
       "regionLabel": "Formulario de contacto",
-      "badge": "DIRECTO",
       "fields": {
         "name": {
           "label": "nombre",

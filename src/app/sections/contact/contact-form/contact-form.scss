@@ -43,14 +43,6 @@
   font-weight: 500;
 }
 
-.terminal__badge {
-  flex-shrink: 0;
-  padding: 0.15rem 0.45rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  color: var(--text-muted);
-}
-
 .terminal__body {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
