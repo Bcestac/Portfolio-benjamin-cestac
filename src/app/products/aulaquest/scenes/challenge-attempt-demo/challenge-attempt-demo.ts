@@ -1,4 +1,15 @@
-import { ChangeDetectionStrategy, Component, HostListener, computed, inject, signal } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  HostListener,
+  afterRenderEffect,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormRecord, ReactiveFormsModule } from '@angular/forms';
 import { startWith } from 'rxjs';
@@ -18,8 +29,17 @@ import { AqFrame } from '../../ui/aq-frame/aq-frame';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ChallengeAttemptDemo {
+  private readonly document = inject(DOCUMENT);
   protected readonly i18n = inject(LanguageService);
   protected readonly files = WORKSPACE_FILES;
+
+  private readonly submitBtn = viewChild<ElementRef<HTMLButtonElement>>('submitBtn');
+  private readonly reopenBtn = viewChild<ElementRef<HTMLButtonElement>>('reopenBtn');
+  private readonly confirmDialog = viewChild<ElementRef<HTMLElement>>('confirmDialog');
+  private readonly cancelBtn = viewChild<ElementRef<HTMLButtonElement>>('cancelBtn');
+
+  private returnFocusEl: HTMLElement | null = null;
+  private readonly pendingFocusTarget = signal<'cancel' | 'trigger' | 'reopen' | null>(null);
 
   protected readonly form = new FormRecord<FormControl<string>>(
     Object.fromEntries(WORKSPACE_FILES.map((f) => [f.id, new FormControl(f.original, { nonNullable: true })])),
@@ -39,14 +59,113 @@ export class ChallengeAttemptDemo {
     this.submitted() ? 'readOnly' : this.dirty() ? 'unsaved' : 'saved',
   );
 
+  constructor() {
+    afterRenderEffect(() => {
+      const target = this.pendingFocusTarget();
+      if (!target) return;
+
+      if (target === 'cancel') {
+        const cancel = this.cancelBtn()?.nativeElement;
+        if (this.confirming() && cancel) {
+          cancel.focus();
+          this.pendingFocusTarget.set(null);
+        }
+        return;
+      }
+
+      if (target === 'trigger' && !this.confirming()) {
+        const trigger =
+          this.returnFocusEl && this.returnFocusEl.isConnected
+            ? this.returnFocusEl
+            : this.submitBtn()?.nativeElement;
+        if (trigger) {
+          trigger.focus();
+        }
+        this.returnFocusEl = null;
+        this.pendingFocusTarget.set(null);
+        return;
+      }
+
+      if (target === 'reopen' && !this.confirming()) {
+        const reopen = this.reopenBtn()?.nativeElement;
+        if (reopen) {
+          reopen.focus();
+          this.returnFocusEl = null;
+          this.pendingFocusTarget.set(null);
+        }
+      }
+    });
+  }
+
   protected select(id: string): void {
     this.current.set(id);
   }
 
   @HostListener('keydown.control.s', ['$event'])
   protected onSaveKey(event: Event): void {
+    if (this.confirming()) return;
     event.preventDefault();
     this.save();
+  }
+
+  @HostListener('document:keydown.escape', ['$event'])
+  protected onDocumentEscape(event: Event): void {
+    if (!this.confirming()) return;
+    event.preventDefault();
+    event.stopPropagation();
+    this.cancelConfirm();
+  }
+
+  protected openConfirm(): void {
+    const active = this.document.activeElement;
+    this.returnFocusEl =
+      active instanceof HTMLElement ? active : (this.submitBtn()?.nativeElement ?? null);
+    this.confirming.set(true);
+    this.pendingFocusTarget.set('cancel');
+  }
+
+  protected cancelConfirm(): void {
+    if (!this.confirming()) return;
+    this.confirming.set(false);
+    this.pendingFocusTarget.set('trigger');
+  }
+
+  protected onDialogKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      this.cancelConfirm();
+      return;
+    }
+
+    if (event.key !== 'Tab') return;
+
+    const dialog = this.confirmDialog()?.nativeElement;
+    if (!dialog) return;
+
+    const focusables = Array.from(
+      dialog.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ),
+    );
+    if (focusables.length === 0) {
+      event.preventDefault();
+      dialog.focus();
+      return;
+    }
+
+    const active = this.document.activeElement as HTMLElement | null;
+    const currentIndex = active ? focusables.indexOf(active) : -1;
+    const nextIndex = event.shiftKey
+      ? currentIndex <= 0
+        ? focusables.length - 1
+        : currentIndex - 1
+      : currentIndex === -1 || currentIndex >= focusables.length - 1
+        ? 0
+        : currentIndex + 1;
+
+    event.preventDefault();
+    focusables[nextIndex].focus();
   }
 
   protected save(): void {
@@ -70,6 +189,7 @@ export class ChallengeAttemptDemo {
     this.submitted.set(true);
     this.form.disable();
     this.confirming.set(false);
+    this.pendingFocusTarget.set('reopen');
   }
 
   protected reopen(): void {

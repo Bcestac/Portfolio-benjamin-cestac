@@ -67,7 +67,18 @@
 
     <div class="tabs" role="tablist" [attr.aria-label]="i18n.t('aq.result.tablist')" (keydown)="onTabKey($event)">
       @for (t of tabs; track t) {
-        <button type="button" role="tab" class="tab" [id]="'aq-r-tab-' + t" [attr.aria-selected]="tab() === t" [attr.aria-controls]="'aq-r-panel-' + t" [attr.tabindex]="tab() === t ? 0 : -1" (click)="tab.set(t)">
+        <button
+          #tabBtn
+          type="button"
+          role="tab"
+          class="tab"
+          [id]="'aq-r-tab-' + t"
+          [attr.data-tab]="t"
+          [attr.aria-selected]="tab() === t"
+          [attr.aria-controls]="'aq-r-panel-' + t"
+          [attr.tabindex]="tab() === t ? 0 : -1"
+          (click)="tab.set(t)"
+        >
           {{ i18n.t('aq.result.tabs.' + t) }}
           @if (t === 'findings') { <span class="count">{{ findings.length }}</span> }
         </button>

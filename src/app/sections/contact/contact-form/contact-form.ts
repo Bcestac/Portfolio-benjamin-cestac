@@ -15,9 +15,11 @@ import {
   LucideAngularModule,
   Mail,
 } from 'lucide-angular';
+import { CONTACT_API_URL } from '../../../core/config/contact-api.token';
 import { LanguageService } from '../../../core/services/language.service';
 import { PROFILE } from '../../../data/profile.data';
 import {
+  ContactDraft,
   EMAIL_MAX_LENGTH,
   MESSAGE_MAX_LENGTH,
   MESSAGE_MIN_LENGTH,
@@ -41,6 +43,7 @@ type SubmitStatus = 'idle' | 'sending' | 'sent' | 'error';
 })
 export class ContactForm {
   protected readonly i18n = inject(LanguageService);
+  private readonly contactApiUrl = inject(CONTACT_API_URL);
 
   protected readonly icons = {
     AlertTriangle,
@@ -83,11 +86,6 @@ export class ContactForm {
   protected readonly emailCopied = signal(false);
 
   protected readonly isSending = computed(() => this.status() === 'sending');
-
-  /** Empty-field errors are redundant (the label and placeholder already say it); only the red underline shows. */
-  protected visibleError(key: string | null): string | null {
-    return key && !key.endsWith('Required') ? key : null;
-  }
 
   protected readonly nameErrorKey = computed<string | null>(() => {
     const value = this.name().trim();
@@ -148,6 +146,19 @@ export class ContactForm {
     () => (this.submitted() || this.touched().message) && !!this.messageErrorKey(),
   );
 
+  protected readonly displayedNameError = computed<string | null>(() =>
+    this.showNameError() ? this.nameErrorKey() : null,
+  );
+  protected readonly displayedEmailError = computed<string | null>(() =>
+    this.showEmailError() ? this.emailErrorKey() : null,
+  );
+  protected readonly displayedSubjectError = computed<string | null>(() =>
+    this.showSubjectError() ? this.subjectErrorKey() : null,
+  );
+  protected readonly displayedMessageError = computed<string | null>(() =>
+    this.showMessageError() ? this.messageErrorKey() : null,
+  );
+
   protected onInput(field: FieldKey, event: Event): void {
     const value = (event.target as HTMLInputElement | HTMLTextAreaElement).value;
     switch (field) {
@@ -202,7 +213,7 @@ export class ContactForm {
     this.fallbackMailtoHref.set(null);
 
     try {
-      const response = await fetch('/api/contact', {
+      const response = await fetch(this.contactApiUrl, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -213,29 +224,45 @@ export class ContactForm {
         }),
       });
 
-      if (response.ok) {
+      const contentType = response.headers.get('content-type') ?? '';
+      let parsedBody: { ok?: unknown; error?: unknown } | null = null;
+      if (contentType.toLowerCase().includes('application/json')) {
+        try {
+          const parsed: unknown = await response.json();
+          if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+            parsedBody = parsed as { ok?: unknown; error?: unknown };
+          }
+        } catch {
+          parsedBody = null;
+        }
+      }
+
+      // Only accept success when the expected JSON contract `{ ok: true }` is returned.
+      // This prevents false positives if an SPA rewrite rule serves index.html with 200 OK.
+      if (response.ok && parsedBody?.ok === true) {
         this.resetForm();
         this.status.set('sent');
         return;
       }
 
-      let code: string | undefined;
-      try {
-        const body = (await response.json()) as { error?: unknown };
-        if (typeof body?.error === 'string') {
-          code = body.error;
-        }
-      } catch {
-        /* ignore non-JSON error responses */
-      }
-
-      this.errorKey.set(this.mapServerErrorToKey(response.status, code));
-      this.fallbackMailtoHref.set(buildMailtoHref(PROFILE.email, draft));
-      this.status.set('error');
+      const code = typeof parsedBody?.error === 'string' ? parsedBody.error : undefined;
+      this.enterErrorState(this.mapServerErrorToKey(response.status, code), draft);
     } catch {
-      this.errorKey.set('contact.form.error.title');
-      this.fallbackMailtoHref.set(buildMailtoHref(PROFILE.email, draft));
-      this.status.set('error');
+      this.enterErrorState('contact.form.error.title', draft);
+    }
+  }
+
+  private enterErrorState(errorKey: string, draft: ContactDraft): void {
+    this.errorKey.set(errorKey);
+    this.fallbackMailtoHref.set(this.buildSafeFallbackMailto(draft));
+    this.status.set('error');
+  }
+
+  private buildSafeFallbackMailto(draft: ContactDraft): string {
+    try {
+      return buildMailtoHref(PROFILE.email, draft);
+    } catch {
+      return `mailto:${PROFILE.email}`;
     }
   }
 

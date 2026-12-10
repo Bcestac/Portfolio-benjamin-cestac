@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
-import { DELETE, GET, POST, escapeHtml } from './contact.ts';
+import {
+  DELETE,
+  GET,
+  POST,
+  RATE_LIMIT_MAX_BUCKETS,
+  createRateLimiter,
+  escapeHtml,
+  handleContactPost,
+} from '../../api/contact.ts';
 
 const originalFetch = globalThis.fetch;
 const originalKey = process.env.RESEND_API_KEY;
@@ -23,6 +31,14 @@ function makePostRequest(body, ip = nextIp()) {
     body: typeof body === 'string' ? body : JSON.stringify(body),
   });
 }
+
+const VALID_PAYLOAD = {
+  name: 'Ada Lovelace',
+  email: 'ada@example.com',
+  subject: 'Rate test',
+  message: 'Testing bounded per-instance rate limiting.',
+  website: '',
+};
 
 afterEach(() => {
   globalThis.fetch = originalFetch;
@@ -185,27 +201,195 @@ describe('api/contact', () => {
     assert.ok(!JSON.stringify(body).includes('Resend'));
   });
 
-  it('rate-limits repeated requests from the same IP with 429', async () => {
+  it('rate-limits repeated requests from the same IP with 429 and Retry-After', async () => {
     process.env.RESEND_API_KEY = 'test_placeholder_key';
-    globalThis.fetch = async () => new Response(JSON.stringify({ id: 'ok' }), { status: 200 });
-
-    const ip = nextIp();
-    const validBody = {
-      name: 'Ada',
-      email: 'ada@example.com',
-      subject: 'Rate test',
-      message: 'Testing best-effort rate limit.',
-      website: '',
+    let resendCalls = 0;
+    globalThis.fetch = async () => {
+      resendCalls += 1;
+      return new Response(JSON.stringify({ id: 'ok' }), { status: 200 });
     };
 
+    const ip = nextIp();
+
     for (let i = 0; i < 5; i += 1) {
-      const res = await POST(makePostRequest(validBody, ip));
+      const res = await POST(makePostRequest(VALID_PAYLOAD, ip));
       assert.equal(res.status, 200);
     }
 
-    const blocked = await POST(makePostRequest(validBody, ip));
+    const blocked = await POST(makePostRequest(VALID_PAYLOAD, ip));
     assert.equal(blocked.status, 429);
     assert.ok(Number(blocked.headers.get('retry-after')) >= 1);
     assert.deepEqual(await blocked.json(), { error: 'rate_limited' });
+    assert.equal(resendCalls, 5);
+  });
+
+  it('resets a client bucket once the rate-limit window expires', async () => {
+    process.env.RESEND_API_KEY = 'test_placeholder_key';
+    let resendCalls = 0;
+    globalThis.fetch = async () => {
+      resendCalls += 1;
+      return new Response(JSON.stringify({ id: 'ok' }), { status: 200 });
+    };
+
+    let currentTime = 1_000_000;
+    const limiter = createRateLimiter({
+      windowMs: 60_000,
+      maxRequests: 2,
+      maxBuckets: 10,
+    });
+
+    const first = await handleContactPost(makePostRequest(VALID_PAYLOAD, '203.0.113.10'), {
+      rateLimiter: limiter,
+      now: () => currentTime,
+    });
+    const second = await handleContactPost(makePostRequest(VALID_PAYLOAD, '203.0.113.10'), {
+      rateLimiter: limiter,
+      now: () => currentTime + 1_000,
+    });
+    const blocked = await handleContactPost(makePostRequest(VALID_PAYLOAD, '203.0.113.10'), {
+      rateLimiter: limiter,
+      now: () => currentTime + 2_000,
+    });
+
+    assert.equal(first.status, 200);
+    assert.equal(second.status, 200);
+    assert.equal(blocked.status, 429);
+    assert.equal(blocked.headers.get('retry-after'), '58');
+    assert.equal(resendCalls, 2);
+
+    // Advance past window expiration
+    currentTime += 60_000;
+    const afterExpiry = await handleContactPost(makePostRequest(VALID_PAYLOAD, '203.0.113.10'), {
+      rateLimiter: limiter,
+      now: () => currentTime,
+    });
+    assert.equal(afterExpiry.status, 200);
+    assert.equal(resendCalls, 3);
+  });
+
+  it('caps active buckets under saturation without evicting active clients and recovers after expiry', async () => {
+    process.env.RESEND_API_KEY = 'test_placeholder_key';
+    let resendCalls = 0;
+    globalThis.fetch = async () => {
+      resendCalls += 1;
+      return new Response(JSON.stringify({ id: 'ok' }), { status: 200 });
+    };
+
+    let currentTime = 10_000;
+    const limiter = createRateLimiter({
+      windowMs: 60_000,
+      maxRequests: 2,
+      maxBuckets: 3,
+    });
+
+    // Exhaust client A (takes slot 1)
+    assert.equal(
+      (await handleContactPost(makePostRequest(VALID_PAYLOAD, '203.0.113.1'), {
+        rateLimiter: limiter,
+        now: () => currentTime,
+      })).status,
+      200,
+    );
+    assert.equal(
+      (await handleContactPost(makePostRequest(VALID_PAYLOAD, '203.0.113.1'), {
+        rateLimiter: limiter,
+        now: () => currentTime + 1_000,
+      })).status,
+      200,
+    );
+
+    // Fill remaining 2 slots with active clients B and C at later timestamps
+    assert.equal(
+      (await handleContactPost(makePostRequest(VALID_PAYLOAD, '203.0.113.2'), {
+        rateLimiter: limiter,
+        now: () => currentTime + 10_000,
+      })).status,
+      200,
+    );
+    assert.equal(
+      (await handleContactPost(makePostRequest(VALID_PAYLOAD, '203.0.113.3'), {
+        rateLimiter: limiter,
+        now: () => currentTime + 20_000,
+      })).status,
+      200,
+    );
+    assert.equal(limiter.size(), 3);
+
+    // Saturated: a new IP D is rejected with 429 and Retry-After without growing the map
+    const saturated = await handleContactPost(makePostRequest(VALID_PAYLOAD, '203.0.113.4'), {
+      rateLimiter: limiter,
+      now: () => currentTime + 25_000,
+    });
+    assert.equal(saturated.status, 429);
+    assert.deepEqual(await saturated.json(), { error: 'rate_limited' });
+    assert.equal(saturated.headers.get('retry-after'), '35');
+    assert.equal(limiter.size(), 3);
+
+    // Active client A is still tracked and still rate-limited (was NOT evicted)
+    const stillLimitedA = await handleContactPost(makePostRequest(VALID_PAYLOAD, '203.0.113.1'), {
+      rateLimiter: limiter,
+      now: () => currentTime + 26_000,
+    });
+    assert.equal(stillLimitedA.status, 429);
+    assert.equal(stillLimitedA.headers.get('retry-after'), '34');
+
+    // Active client B still has remaining quota in its active bucket
+    const allowedB = await handleContactPost(makePostRequest(VALID_PAYLOAD, '203.0.113.2'), {
+      rateLimiter: limiter,
+      now: () => currentTime + 27_000,
+    });
+    assert.equal(allowedB.status, 200);
+    assert.equal(limiter.size(), 3);
+
+    // Once client A's bucket expires (at currentTime + 60_000), pruning frees a slot for D
+    const admittedD = await handleContactPost(makePostRequest(VALID_PAYLOAD, '203.0.113.4'), {
+      rateLimiter: limiter,
+      now: () => currentTime + 60_000,
+    });
+    assert.equal(admittedD.status, 200);
+    assert.equal(limiter.size(), 3);
+    assert.equal(resendCalls, 6);
+  });
+
+  it('never exceeds RATE_LIMIT_MAX_BUCKETS under a flood of unique IPs', () => {
+    const limiter = createRateLimiter();
+    const baseNow = 500_000;
+
+    for (let i = 0; i < RATE_LIMIT_MAX_BUCKETS + 150; i += 1) {
+      const result = limiter.check(`192.0.2.${i}`, baseNow + i);
+      if (i < RATE_LIMIT_MAX_BUCKETS) {
+        assert.equal(result.allowed, true);
+      } else {
+        assert.equal(result.allowed, false);
+        assert.equal(result.saturated, true);
+        assert.ok(result.retryAfterSec >= 1);
+      }
+    }
+
+    assert.equal(limiter.size(), RATE_LIMIT_MAX_BUCKETS);
+  });
+
+  it('uses trusted clientIp option over spoofed x-forwarded-for headers', async () => {
+    process.env.RESEND_API_KEY = 'test_placeholder_key';
+    globalThis.fetch = async () => new Response(JSON.stringify({ id: 'ok' }), { status: 200 });
+
+    const limiter = createRateLimiter({ maxRequests: 1, maxBuckets: 10 });
+    const req1 = makePostRequest(VALID_PAYLOAD, '198.51.100.201');
+    const req2 = makePostRequest(VALID_PAYLOAD, '198.51.100.202');
+
+    const res1 = await handleContactPost(req1, {
+      clientIp: '203.0.113.77',
+      rateLimiter: limiter,
+      now: () => 1_000,
+    });
+    const res2 = await handleContactPost(req2, {
+      clientIp: '203.0.113.77',
+      rateLimiter: limiter,
+      now: () => 2_000,
+    });
+
+    assert.equal(res1.status, 200);
+    assert.equal(res2.status, 429);
+    assert.equal(limiter.size(), 1);
   });
 });

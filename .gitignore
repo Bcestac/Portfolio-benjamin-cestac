@@ -43,8 +43,10 @@ __screenshots__/
 .DS_Store
 Thumbs.db
 
-# Local secrets and Vercel (never commit)
+# Local secrets, Vercel, and AWS SAM build artifacts (never commit)
 .env
 .env.*
 !.env.example
 .vercel
+.aws-sam/
+samconfig.toml

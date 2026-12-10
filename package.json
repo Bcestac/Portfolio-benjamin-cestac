@@ -6,9 +6,14 @@
     "start": "ng serve",
     "dev:api": "node --env-file-if-exists=.env.local scripts/dev-api.mjs",
     "dev": "node scripts/dev.mjs",
-    "build": "ng build",
+    "build": "ng build && node scripts/inject-public-config.mjs",
+    "build:aws": "node scripts/build-aws-lambda.mjs",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "test:api": "node --test tests/api/contact.test.mjs tests/aws/contact-lambda.test.mjs tests/scripts/inject-public-config.test.mjs"
+  },
+  "engines": {
+    "node": "^20.19.0 || ^22.12.0 || >=24.0.0"
   },
   "private": true,
   "packageManager": "npm@10.9.9",

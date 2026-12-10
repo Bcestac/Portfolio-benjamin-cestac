@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, signal, viewChildren } from '@angular/core';
 import { LanguageService } from '../../../../core/services/language.service';
 import { AqFrame } from '../../ui/aq-frame/aq-frame';
 import { CODE, FILE_NAME, FINDINGS, MAX_XP, PASS_MARK, RUBRIC, RUN, Severity } from '../../mock/challenge-result.mock';
@@ -20,6 +20,7 @@ const TABS: readonly Tab[] = ['breakdown', 'findings', 'delivery'];
 })
 export class ChallengeResultDemo {
   protected readonly i18n = inject(LanguageService);
+  private readonly tabButtons = viewChildren<ElementRef<HTMLButtonElement>>('tabBtn');
 
   protected readonly tabs = TABS;
   protected readonly severities: readonly Severity[] = ['ERROR', 'WARNING', 'INFO'];
@@ -70,12 +71,38 @@ export class ChallengeResultDemo {
     this.openRow.update((c) => (c === id ? null : id));
   }
   protected onTabKey(event: KeyboardEvent): void {
-    const i = TABS.indexOf(this.tab());
-    const next =
-      event.key === 'ArrowRight' ? TABS[(i + 1) % TABS.length] : event.key === 'ArrowLeft' ? TABS[(i + TABS.length - 1) % TABS.length] : null;
-    if (!next) return;
+    const activeTab = (event.target as HTMLElement | null)
+      ?.closest<HTMLElement>('[role="tab"]')
+      ?.dataset['tab'] as Tab | undefined;
+    const current = activeTab && TABS.includes(activeTab) ? activeTab : this.tab();
+    const i = TABS.indexOf(current);
+
+    let next: Tab | null = null;
+    switch (event.key) {
+      case 'ArrowRight':
+        next = TABS[(i + 1) % TABS.length];
+        break;
+      case 'ArrowLeft':
+        next = TABS[(i + TABS.length - 1) % TABS.length];
+        break;
+      case 'Home':
+        next = TABS[0];
+        break;
+      case 'End':
+        next = TABS[TABS.length - 1];
+        break;
+      default:
+        return;
+    }
+
     event.preventDefault();
+    const targetId = `aq-r-tab-${next}`;
+    const targetButton =
+      this.tabButtons().find((ref) => ref.nativeElement.id === targetId)?.nativeElement ??
+      (event.currentTarget as HTMLElement | null)?.querySelector<HTMLButtonElement>(`#${targetId}`) ??
+      null;
+
     this.tab.set(next);
-    queueMicrotask(() => (event.currentTarget as HTMLElement).querySelector<HTMLElement>('[aria-selected="true"]')?.focus());
+    targetButton?.focus();
   }
 }

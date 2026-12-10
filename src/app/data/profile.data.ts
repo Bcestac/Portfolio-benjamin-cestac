@@ -23,7 +23,7 @@ export const PROFILE: Profile = {
   github: 'https://github.com/Bcestac',
   linkedin: 'https://www.linkedin.com/in/benjamin-cestac-a60324364/',
   cv: {
-    en: 'cv/CV_Benjamin_Cestac_EN.pdf',
-    es: 'cv/CV_Benjamin_Cestac_ES.pdf',
+    en: null,
+    es: null,
   },
 };

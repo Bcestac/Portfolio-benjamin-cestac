@@ -46,4 +46,47 @@ describe('mailto.util', () => {
         '&body=Line%201%0D%0ALine%202%0D%0ALine%203%0D%0A%0D%0A%E2%80%94%20Ada%20Lovelace%20%3Cada%40example.com%3E',
     );
   });
+
+  it('truncates by code points without splitting UTF-16 surrogate pairs at the 1500 boundary', () => {
+    const emoji = '🚀';
+    const message = `${'a'.repeat(1499)}${emoji} remaining trailing text`;
+
+    const href = buildMailtoHref('bcestac12@gmail.com', {
+      name: 'Ada',
+      email: 'ada@example.com',
+      subject: 'Emoji boundary',
+      message,
+    });
+
+    const params = new URLSearchParams(href.split('?')[1]);
+    const decodedBody = params.get('body') ?? '';
+
+    expect(href.startsWith('mailto:bcestac12@gmail.com?')).toBe(true);
+    expect(decodedBody.startsWith(`${'a'.repeat(1499)}${emoji}…\r\n\r\n— Ada <ada@example.com>`)).toBe(
+      true,
+    );
+    expect(decodedBody).not.toContain('remaining trailing text');
+  });
+
+  it('preserves exact 1500-code-point messages with surrogate pairs and handles lone surrogates safely', () => {
+    const exactMessage = `${'a'.repeat(1499)}🚀`;
+    const exactHref = buildMailtoHref('bcestac12@gmail.com', {
+      name: 'Ada',
+      email: 'ada@example.com',
+      subject: 'Exact',
+      message: exactMessage,
+    });
+    const exactBody = new URLSearchParams(exactHref.split('?')[1]).get('body') ?? '';
+    expect(exactBody.startsWith(`${exactMessage}\r\n\r\n`)).toBe(true);
+    expect(exactBody).not.toContain('…');
+
+    const malformedHref = buildMailtoHref('bcestac12@gmail.com', {
+      name: 'Ada\uD83D',
+      email: 'ada@example.com',
+      subject: 'Bad\uDC00Subject',
+      message: 'Hello \uD83D world',
+    });
+    expect(malformedHref.startsWith('mailto:bcestac12@gmail.com?')).toBe(true);
+    expect(new URLSearchParams(malformedHref.split('?')[1]).get('body')).toContain('Hello \uFFFD world');
+  });
 });

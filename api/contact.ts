@@ -8,9 +8,9 @@ const SUBJECT_MAX_LENGTH = 150;
 const MESSAGE_MIN_LENGTH = 5;
 const MESSAGE_MAX_LENGTH = 5000;
 
-const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
-const RATE_LIMIT_MAX_REQUESTS = 5;
-const RATE_LIMIT_MAX_BUCKETS = 500;
+export const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
+export const RATE_LIMIT_MAX_REQUESTS = 5;
+export const RATE_LIMIT_MAX_BUCKETS = 500;
 
 const EMAIL_PATTERN = /^(?!\.)(?!.*\.\.)[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}(?<!\.)@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,24}$/;
 const HEADER_BREAK_PATTERN = /[\r\n]/;
@@ -20,7 +20,132 @@ interface RateLimitBucket {
   resetAt: number;
 }
 
-const rateLimitStore = new Map<string, RateLimitBucket>();
+export interface RateLimitResult {
+  allowed: boolean;
+  retryAfterSec: number;
+  saturated?: boolean;
+}
+
+export interface RateLimiterOptions {
+  windowMs?: number;
+  maxRequests?: number;
+  maxBuckets?: number;
+}
+
+export interface RateLimiter {
+  check(key: string, now: number): RateLimitResult;
+  size(): number;
+  clear(): void;
+}
+
+export interface ContactRequestOptions {
+  /**
+   * Trusted client IP supplied by the hosting platform (for example, AWS API Gateway v2
+   * `requestContext.http.sourceIp`). When provided, forwarded headers are not consulted.
+   */
+  clientIp?: string;
+  /** Optional clock provider for deterministic tests. */
+  now?: () => number;
+  /** Optional rate limiter instance (defaults to the module-level per-instance limiter). */
+  rateLimiter?: RateLimiter;
+}
+
+/**
+ * Best-effort, per-instance in-memory rate limiter.
+ *
+ * Scope: state lives in the memory of a single warm serverless instance (Vercel Function
+ * or AWS Lambda container). On AWS, shared cross-instance throttling is configured on the
+ * HTTP API Gateway stage (`DefaultRouteSettings`).
+ *
+ * Saturation policy: storage is strictly capped at `maxBuckets`. Unexpired buckets are
+ * never evicted early, preventing IP-flood attacks from evicting rate-limited clients.
+ * When all buckets are active, new untracked keys fail closed with 429 and a `Retry-After`
+ * header derived from the earliest active bucket expiration.
+ */
+export function createRateLimiter(options: RateLimiterOptions = {}): RateLimiter {
+  const windowMs = options.windowMs ?? RATE_LIMIT_WINDOW_MS;
+  const maxRequests = options.maxRequests ?? RATE_LIMIT_MAX_REQUESTS;
+  const maxBuckets = Math.max(1, options.maxBuckets ?? RATE_LIMIT_MAX_BUCKETS);
+
+  const store = new Map<string, RateLimitBucket>();
+  let earliestResetAt: number | null = Number.POSITIVE_INFINITY;
+
+  function pruneExpired(now: number): void {
+    let nextEarliest = Number.POSITIVE_INFINITY;
+    for (const [key, entry] of store.entries()) {
+      if (entry.resetAt <= now) {
+        store.delete(key);
+      } else if (entry.resetAt < nextEarliest) {
+        nextEarliest = entry.resetAt;
+      }
+    }
+    earliestResetAt = nextEarliest;
+  }
+
+  return {
+    check(key: string, now: number): RateLimitResult {
+      const current = store.get(key);
+      if (current) {
+        if (current.resetAt <= now) {
+          const wasEarliest = earliestResetAt !== null && current.resetAt <= earliestResetAt;
+          const resetAt = now + windowMs;
+          store.delete(key);
+          store.set(key, { count: 1, resetAt });
+          if (wasEarliest) {
+            earliestResetAt = null;
+          } else if (earliestResetAt !== null && resetAt < earliestResetAt) {
+            earliestResetAt = resetAt;
+          }
+          return { allowed: true, retryAfterSec: 0 };
+        }
+
+        if (current.count >= maxRequests) {
+          const retryAfterSec = Math.max(1, Math.ceil((current.resetAt - now) / 1000));
+          return { allowed: false, retryAfterSec };
+        }
+
+        current.count += 1;
+        return { allowed: true, retryAfterSec: 0 };
+      }
+
+      if (store.size >= maxBuckets) {
+        if (
+          earliestResetAt === null ||
+          earliestResetAt === Number.POSITIVE_INFINITY ||
+          now >= earliestResetAt
+        ) {
+          pruneExpired(now);
+        }
+
+        if (store.size >= maxBuckets) {
+          const retryAfterSec = Math.max(
+            1,
+            Math.ceil(((earliestResetAt ?? now + windowMs) - now) / 1000),
+          );
+          return { allowed: false, retryAfterSec, saturated: true };
+        }
+      }
+
+      const resetAt = now + windowMs;
+      store.set(key, { count: 1, resetAt });
+      if (earliestResetAt !== null && resetAt < earliestResetAt) {
+        earliestResetAt = resetAt;
+      }
+      return { allowed: true, retryAfterSec: 0 };
+    },
+
+    size(): number {
+      return store.size;
+    },
+
+    clear(): void {
+      store.clear();
+      earliestResetAt = Number.POSITIVE_INFINITY;
+    },
+  };
+}
+
+const defaultRateLimiter = createRateLimiter();
 
 function jsonResponse(
   body: Record<string, unknown>,
@@ -61,30 +186,6 @@ function extractClientIp(request: Request): string {
   const realIp = request.headers.get('x-real-ip')?.trim();
   if (realIp) return realIp;
   return 'unknown';
-}
-
-function checkRateLimit(ip: string, now: number): { allowed: boolean; retryAfterSec: number } {
-  if (rateLimitStore.size > RATE_LIMIT_MAX_BUCKETS) {
-    for (const [key, entry] of rateLimitStore.entries()) {
-      if (entry.resetAt <= now) {
-        rateLimitStore.delete(key);
-      }
-    }
-  }
-
-  const current = rateLimitStore.get(ip);
-  if (!current || current.resetAt <= now) {
-    rateLimitStore.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
-    return { allowed: true, retryAfterSec: 0 };
-  }
-
-  if (current.count >= RATE_LIMIT_MAX_REQUESTS) {
-    const retryAfterSec = Math.max(1, Math.ceil((current.resetAt - now) / 1000));
-    return { allowed: false, retryAfterSec };
-  }
-
-  current.count += 1;
-  return { allowed: true, retryAfterSec: 0 };
 }
 
 function buildEmailText(data: {
@@ -136,7 +237,10 @@ function buildEmailHtml(data: {
   ].join('\n');
 }
 
-export async function POST(request: Request): Promise<Response> {
+export async function handleContactPost(
+  request: Request,
+  options?: ContactRequestOptions,
+): Promise<Response> {
   let rawBody: unknown;
   try {
     rawBody = await request.json();
@@ -205,8 +309,13 @@ export async function POST(request: Request): Promise<Response> {
     return jsonResponse({ error: 'message_too_long' }, 400);
   }
 
-  const clientIp = extractClientIp(request);
-  const rate = checkRateLimit(clientIp, Date.now());
+  const clientIp =
+    options?.clientIp !== undefined
+      ? options.clientIp.trim() || 'unknown'
+      : extractClientIp(request);
+  const limiter = options?.rateLimiter ?? defaultRateLimiter;
+  const now = options?.now ? options.now() : Date.now();
+  const rate = limiter.check(clientIp, now);
   if (!rate.allowed) {
     return jsonResponse({ error: 'rate_limited' }, 429, {
       'Retry-After': String(rate.retryAfterSec),
@@ -251,6 +360,10 @@ export async function POST(request: Request): Promise<Response> {
     console.error('[contact] Resend request failed:', errorName);
     return jsonResponse({ error: 'server_error' }, 502);
   }
+}
+
+export function POST(request: Request): Promise<Response> {
+  return handleContactPost(request);
 }
 
 export function GET(): Response {
