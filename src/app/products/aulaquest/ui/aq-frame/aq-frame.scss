@@ -1,0 +1,58 @@
+:host {
+  all: initial;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  box-sizing: border-box;
+  --aq-font-ui: "Chakra Petch", sans-serif;
+  --aq-font-body:
+    "Inter Variable",
+    "Inter",
+    sans-serif;
+  --aq-font-mono: "IBM Plex Mono", monospace;
+  --aq-font-retro: "Press Start 2P", monospace;
+  --aq-bg-app: #0f1117;
+  --aq-bg-surface: #161922;
+  --aq-bg-surface-alt: #1e222d;
+  --aq-border-subtle: #2a303c;
+  --aq-border-control: #7c8696;
+  --aq-border-highlight: #38bdf8;
+  --aq-text-primary: #f8fafc;
+  --aq-text-secondary: #cbd5e1;
+  --aq-text-muted: #94a3b8;
+  --aq-accent-primary: #38bdf8;
+  --aq-accent-primary-fill: #0284c7;
+  --aq-on-accent-primary: #03131f;
+  --aq-accent-secondary: #a78bfa;
+  --aq-accent-gold: #eab308;
+  --aq-on-accent-gold: #1e1b04;
+  --aq-accent-danger: #f65573;
+  --aq-accent-danger-fill: #f43f5e;
+  --aq-accent-success: #10b981;
+  --aq-on-accent-success: #022c15;
+  --aq-badge-bg: rgba(2, 132, 199, 0.16);
+  --aq-badge-text: #38bdf8;
+  --aq-badge-border: rgba(2, 132, 199, 0.35);
+  --aq-badge-success-bg: rgba(16, 185, 129, 0.15);
+  --aq-badge-success-text: #34d399;
+  --aq-badge-success-border: rgba(16, 185, 129, 0.35);
+  --aq-badge-danger-bg: rgba(244, 63, 94, 0.15);
+  --aq-badge-danger-text: #fb7185;
+  --aq-badge-danger-border: rgba(244, 63, 94, 0.35);
+  --aq-badge-warning-bg: rgba(234, 179, 8, 0.15);
+  --aq-badge-warning-text: #fde047;
+  --aq-badge-warning-border: rgba(234, 179, 8, 0.35);
+  --aq-badge-neutral-bg: rgba(148, 163, 184, 0.12);
+  --aq-badge-neutral-text: #cbd5e1;
+  --aq-badge-neutral-border: rgba(148, 163, 184, 0.28);
+  --aq-radius-card: 2px;
+  --aq-radius-control: 4px;
+  --aq-border-width: 2px;
+  font-family: var(--aq-font-ui);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--aq-text-primary);
+  background: var(--aq-bg-app);
+  -webkit-font-smoothing: antialiased;
+}

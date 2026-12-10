@@ -1,0 +1,33 @@
+<section class="projects" id="work" aria-labelledby="work-title">
+  <div class="container">
+    <app-section-heading number="01" [title]="i18n.t('projects.heading')" headingId="work-title" />
+  </div>
+
+  <ol class="projects__list">
+    @for (project of projects; track project.id; let i = $index) {
+      <li class="projects__item">
+        <div class="container" [id]="'card-' + project.id" appReveal>
+          <app-project-card
+            [project]="project"
+            [reverse]="i % 2 === 1"
+            [showcase]="!!showcases[project.id]"
+            [expanded]="isOpen(project.id)"
+            (expandedChange)="setOpen(project.id, $event)"
+          />
+        </div>
+
+        @if (isOpen(project.id) && showcases[project.id]; as config) {
+          <div class="projects__detail" [id]="'detail-' + project.id">
+            <app-project-showcase [project]="project" [config]="config" [embedded]="true" />
+            <div class="container projects__close">
+              <button type="button" class="projects__close-btn" (click)="close(project.id)">
+                {{ i18n.t('projects.labels.hideDetail') }}
+                <lucide-icon [img]="icons.ChevronUp" [size]="18" [strokeWidth]="1.75" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        }
+      </li>
+    }
+  </ol>
+</section>

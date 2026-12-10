@@ -1,0 +1,18 @@
+<app-product-viewport
+  [width]="config().viewport.width"
+  [height]="config().viewport.height"
+  [productName]="config().productName"
+>
+  @for (stage of config().stages; track stage.id; let i = $index) {
+    <div
+      class="scene"
+      [class.scene--active]="active() === i"
+      [attr.inert]="active() === i ? null : ''"
+      [attr.aria-hidden]="active() === i ? null : 'true'"
+    >
+      @if (scenes()[stage.id]; as component) {
+        <ng-container *ngComponentOutlet="component" />
+      }
+    </div>
+  }
+</app-product-viewport>

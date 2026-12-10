@@ -1,0 +1,110 @@
+<pk-frame>
+  <div class="mat">
+    <div class="stadium" aria-hidden="true"></div>
+    <header class="bar">
+      <div class="bar__l">
+        <strong>{{ i18n.t('pk.match.turn') }} {{ turnNumber() }}</strong>
+        <span class="phase">{{ i18n.t('pk.match.phase') }}</span>
+      </div>
+      <div class="bar__r">
+        <strong [class.mine]="myTurn()" role="status">{{ won() ? i18n.t('pk.match.over') : myTurn() ? i18n.t('pk.match.mine') : i18n.t('pk.match.rival') }}</strong>
+        <button type="button" class="pk-btn pk-btn--blue small" [attr.aria-expanded]="logOpen()" (click)="logOpen.set(!logOpen())">{{ i18n.t('pk.match.history') }}</button>
+      </div>
+    </header>
+
+    <div class="board">
+      <section class="side side--foe" [attr.aria-label]="i18n.t('pk.match.rival')">
+        <div class="bench">
+          @for (m of foeBench(); track $index) {
+            <div class="mini">@if (image(m.name); as src) { <img [src]="src" [alt]="m.name" width="245" height="342" /> } @else { <span>{{ m.name }}</span> }<span class="num mini__hp">{{ m.hp }} HP</span></div>
+          }
+        </div>
+        <div class="mon mon--foe" [attr.data-level]="hpLevel(foe())">
+          @if (image(foe().name); as src) { <img class="mon__img" [src]="src" [alt]="foe().name" width="245" height="342" /> }
+          <div class="mon__info">
+            <p class="mon__name">{{ foe().name }}</p>
+            <p class="num mon__hp">{{ foe().hp }}/{{ foe().max }} HP</p>
+            <div class="hpbar" role="progressbar" [attr.aria-valuenow]="foe().hp" aria-valuemin="0" [attr.aria-valuemax]="foe().max" [attr.aria-label]="'HP ' + foe().name"><span [style.width.%]="(foe().hp / foe().max) * 100"></span></div>
+            @if (foe().weak; as w) { <p class="weak"><span class="energy" [attr.data-type]="w">{{ w.charAt(0) }}</span> ×2 {{ i18n.t('pk.match.weakness') }}</p> }
+          </div>
+        </div>
+        <div class="prizes" role="img" [attr.aria-label]="i18n.t('pk.match.prizes') + ': ' + prizes()"><strong class="num">{{ prizes() }}</strong><span>{{ i18n.t('pk.match.prizes') }}</span></div>
+      </section>
+
+      <section class="side side--me" [attr.aria-label]="i18n.t('pk.match.mine')">
+        <div class="mine">
+        <div class="mon" [attr.data-level]="hpLevel(active())">
+          @if (image(active().name); as src) { <img class="mon__img" [src]="src" [alt]="active().name" width="245" height="342" /> }
+          <div class="mon__info">
+            <p class="mon__name">{{ active().name }} <span class="tag">{{ i18n.t('pk.match.active') }}</span></p>
+            <p class="num mon__hp">{{ active().hp }}/{{ active().max }} HP</p>
+            <div class="hpbar" role="progressbar" [attr.aria-valuenow]="active().hp" aria-valuemin="0" [attr.aria-valuemax]="active().max" [attr.aria-label]="'HP ' + active().name"><span [style.width.%]="(active().hp / active().max) * 100"></span></div>
+            <p class="energies" [attr.aria-label]="i18n.t('pk.match.energy') + ': ' + active().energy">
+              @for (e of energyList(); track e) { <span class="energy" data-type="Grass">G</span> }
+              @if (active().energy === 0) { <span class="muted small-t">{{ i18n.t('pk.match.noEnergy') }}</span> }
+            </p>
+          </div>
+        </div>
+        <nav class="panel actions" [attr.aria-label]="i18n.t('pk.match.actions')">
+          <button type="button" class="pk-btn pk-btn--yellow" [disabled]="!canAttach()" (click)="attach()">{{ i18n.t('pk.match.attach') }} ({{ handEnergy() }})</button>
+          <button type="button" class="pk-btn pk-btn--blue" [disabled]="!canRetreat()" (click)="retreat()">{{ i18n.t('pk.match.retreat') }}</button>
+          <button type="button" class="pk-btn" [disabled]="!myTurn()" (click)="pass()">{{ i18n.t('pk.match.pass') }}</button>
+        </nav>
+        </div>
+        <div class="field">
+        <div class="panel" role="group" [attr.aria-label]="i18n.t('pk.match.attacks')">
+          <h3>{{ i18n.t('pk.match.attack') }}</h3>
+          <button type="button" class="atk" [class.is-on]="selected()" [disabled]="!payable() || active().name !== 'Chespin'" (click)="selected.set(!selected())">
+            <span class="atk__name">{{ attack.name }}</span>
+            <span class="num atk__dmg">{{ attack.perHead }}×</span>
+            <span class="atk__cost"><span class="energy" data-type="Grass">G</span></span>
+          </button>
+          <p class="muted small-t">{{ i18n.t('pk.match.pinText') }}</p>
+          @if (selected()) {
+            <p class="warn">{{ i18n.t('pk.match.endsTurn') }}</p>
+            <div class="row"><button type="button" class="pk-btn small" (click)="selected.set(false)">{{ i18n.t('pk.match.cancel') }}</button><button type="button" class="pk-btn pk-btn--blue small" (click)="confirm()">{{ i18n.t('pk.match.confirm') }}</button></div>
+          }
+        </div>
+
+        <div class="bench">
+          @for (m of bench(); track $index) {
+            <div class="mini">@if (image(m.name); as src) { <img [src]="src" [alt]="m.name" width="245" height="342" /> } @else { <span>{{ m.name }}</span> }<span class="num mini__hp">{{ m.hp }} HP</span></div>
+          }
+        </div>
+        </div>
+      </section>
+
+    </div>
+
+    @if (logOpen()) {
+      <aside class="log" [attr.aria-label]="i18n.t('pk.match.history')">
+        <h3>{{ i18n.t('pk.match.history') }}</h3>
+        <ul>
+          @for (l of log(); track $index) { <li>{{ l }}</li> } @empty { <li class="muted">{{ i18n.t('pk.match.logEmpty') }}</li> }
+        </ul>
+      </aside>
+    }
+
+    @if (banner(); as b) {
+      <div class="banner" [class.banner--mine]="b === 'mine'" role="status">{{ b === 'mine' ? i18n.t('pk.match.mine') : i18n.t('pk.match.rival') }}</div>
+    }
+
+    @if (coins(); as c) {
+      <div class="coin" role="status" [attr.aria-label]="c.heads + ' ' + i18n.t('pk.match.heads')">
+        <p class="coin__label">{{ i18n.t('pk.match.coinFor') }}</p>
+        <div class="coin__row">
+          @for (f of c.flips; track $index) { <div class="coin__disc" [class.is-tails]="!f" [style.animation-delay.ms]="$index * 160"><span>{{ f ? i18n.t('pk.match.heads') : i18n.t('pk.match.tails') }}</span></div> }
+        </div>
+        <p class="coin__out num">{{ c.heads }} × {{ attack.perHead }}@if (c.weak) { × 2 } = {{ c.damage }}</p>
+      </div>
+    }
+
+    @if (won()) {
+      <div class="over" role="alertdialog" aria-modal="true" aria-labelledby="pk-over">
+        <h3 id="pk-over">{{ i18n.t('pk.match.win') }}</h3>
+        <p class="muted">{{ i18n.t('pk.match.winText') }}</p>
+        <button type="button" class="pk-btn pk-btn--red" (click)="restart()">{{ i18n.t('pk.match.again') }}</button>
+      </div>
+    }
+  </div>
+</pk-frame>

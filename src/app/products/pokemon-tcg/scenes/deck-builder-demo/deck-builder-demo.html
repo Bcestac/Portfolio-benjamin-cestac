@@ -1,0 +1,175 @@
+<pk-frame>
+  <div class="screen">
+    <header class="hero">
+      <div>
+        <span class="badge">BUILDER</span>
+        <h2>{{ i18n.t('pk.deck.title') }}</h2>
+      </div>
+      <span class="format">Standard XY1</span>
+    </header>
+
+    <div class="cols">
+      <section class="catalog" [attr.aria-label]="i18n.t('pk.deck.cards')">
+        <div class="searchbar">
+          <input type="search" [formControl]="search" [placeholder]="i18n.t('pk.deck.searchPlaceholder')" [attr.aria-label]="i18n.t('pk.deck.search')" autocomplete="off" />
+          <div class="filters" role="group" [attr.aria-label]="i18n.t('pk.deck.filter')">
+            @for (f of filters; track f) {
+              <button type="button" class="filter" [attr.aria-pressed]="filter() === f" (click)="filter.set(f)">{{ i18n.t('pk.deck.f.' + f) }}</button>
+            }
+          </div>
+        </div>
+
+        <p class="meta muted" role="status" aria-live="polite">
+          @if (catalog.status() === 'loading' || catalog.status() === 'idle') { {{ i18n.t('pk.deck.loading') }} }
+          @else {
+            {{ results().length }} {{ i18n.t('pk.deck.results') }}
+            @if (catalog.status() === 'offline') { · <button type="button" class="link" (click)="retry()">{{ i18n.t('pk.deck.offline') }}</button> }
+          }
+        </p>
+
+        <div class="grid-wrap">
+          @if (catalog.status() === 'loading' || catalog.status() === 'idle') {
+            <ul class="grid" aria-hidden="true">@for (n of [1,2,3,4,5,6,7,8]; track n) { <li class="tile tile--skeleton"></li> }</ul>
+          } @else if (results().length === 0) {
+            <p class="empty muted">{{ i18n.t('pk.deck.noResults') }}</p>
+          } @else {
+            <ul class="grid">
+              @for (card of visible(); track card.id) {
+                <li class="tile">
+                  <button type="button" class="tile__open" [attr.aria-label]="i18n.t('pk.deck.inspect') + ' ' + card.name" (click)="inspected.set(card)">
+                    @if (card.image && !failed().has(card.id)) { <img [src]="card.image" [alt]="card.name" width="245" height="342" loading="lazy" decoding="async" (error)="imageFailed(card.id)" /> }
+                    @else { <span class="tile__fallback">{{ card.name }}</span> }
+                  </button>
+                  @if (qty(card) > 0) { <span class="tile__qty num">×{{ qty(card) }}</span> }
+                  <button type="button" class="tile__add" [attr.aria-label]="i18n.t('pk.deck.add') + ' ' + card.name" (click)="add(card)">+</button>
+                </li>
+              }
+            </ul>
+            @if (visible().length < results().length) {
+              <button type="button" class="pk-btn small more" (click)="more()">{{ i18n.t('pk.deck.more') }}</button>
+            }
+          }
+        </div>
+      </section>
+
+      <aside class="deck" [attr.aria-label]="i18n.t('pk.deck.panel')">
+        <div class="deck__head">
+          <input type="text" [formControl]="name" [attr.aria-label]="i18n.t('pk.deck.name')" [placeholder]="i18n.t('pk.deck.name')" />
+        </div>
+
+        <div class="counter">
+          <div class="counter__top">
+            <span class="muted">{{ i18n.t('pk.deck.size') }}</span>
+            <strong class="num" [class.is-done]="total() === size" [class.is-over]="total() > size">{{ total() }}<small>/{{ size }}</small></strong>
+          </div>
+          <div class="bar" role="progressbar" aria-valuemin="0" [attr.aria-valuemax]="size" [attr.aria-valuenow]="total()" [attr.aria-label]="i18n.t('pk.deck.size')">
+            <span class="bar__fill" [class.is-done]="total() === size" [class.is-over]="total() > size" [style.width.%]="progress()"></span>
+          </div>
+          <p class="counter__hint muted">
+            @if (total() < size) { {{ size - total() }} {{ i18n.t('pk.deck.toGo') }} }
+            @else if (total() === size) { {{ i18n.t('pk.deck.ruleOk') }} }
+            @else { {{ total() - size }} {{ i18n.t('pk.deck.over') }} }
+          </p>
+        </div>
+
+        <ul class="groups">
+          @for (g of groups(); track g.type) {
+            @if (g.cards.length > 0) {
+              <li>
+                <p class="groups__title"><strong>{{ i18n.t('pk.deck.group.' + g.type) }}</strong><span class="muted num">{{ g.count }}</span></p>
+                <ul>
+                  @for (e of g.cards; track e.card.id) {
+                    <li class="line">
+                      <button type="button" class="line__card" (click)="inspected.set(e.card)">
+                        @if (e.card.image) { <img [src]="e.card.image" alt="" width="30" height="42" loading="lazy" /> } @else { <span class="line__ph"></span> }
+                        <span>{{ e.card.name }}</span>
+                      </button>
+                      <span class="qtyctl">
+                        <button type="button" [attr.aria-label]="i18n.t('pk.deck.removeOne') + ' ' + e.card.name" (click)="remove(e.card)">−</button>
+                        <span class="num">{{ e.quantity }}</span>
+                        <button type="button" [attr.aria-label]="i18n.t('pk.deck.add') + ' ' + e.card.name" (click)="add(e.card)">+</button>
+                      </span>
+                    </li>
+                  }
+                </ul>
+              </li>
+            }
+          }
+        </ul>
+
+        <section class="validation" aria-live="polite" [attr.aria-label]="i18n.t('pk.deck.live')">
+          <p class="validation__head">
+            <span>{{ i18n.t('pk.deck.live') }}</span>
+            <strong [class.ok]="valid()">{{ valid() ? i18n.t('pk.deck.ready') : pending().length + ' ' + i18n.t('pk.deck.pending') }}</strong>
+          </p>
+          <ul class="checks">
+            @for (r of rules(); track r.id) {
+              <li class="check" [class.check--ok]="r.ok">
+                <span class="check__icon" aria-hidden="true">
+                  @if (r.ok) { <svg viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7" /></svg> } @else { <svg viewBox="0 0 16 16"><path d="M8 4v5M8 11.6v.4" /></svg> }
+                </span>
+                <span class="check__text">
+                  <span class="check__label">{{ r.label }}</span>
+                </span>
+              </li>
+            }
+          </ul>
+          @if (pending()[0]; as next) { <p class="check__hint" role="status">{{ i18n.t('pk.deck.error.' + next.id) }}</p> }
+        </section>
+
+        <div class="actions">
+          <p class="notice" role="status">{{ notice() ?? (saved() ? i18n.t('pk.deck.saved') : '') }}</p>
+          <button type="button" class="pk-btn pk-btn--red" [disabled]="!valid()" [attr.title]="valid() ? null : i18n.t('pk.deck.error.' + pending()[0].id)" (click)="save()">{{ i18n.t('pk.deck.save') }}</button>
+        </div>
+      </aside>
+    </div>
+
+    @if (inspected(); as card) {
+      <div class="scrim" (click)="closeInspector()"></div>
+      <div class="inspector" role="dialog" aria-modal="true" [attr.aria-label]="card.name">
+        <div class="inspector__img">
+          @if (card.imageLarge && !failed().has(card.id)) { <img [src]="card.imageLarge" [alt]="card.name" (error)="imageFailed(card.id)" /> } @else { <span class="tile__fallback">{{ card.name }}</span> }
+        </div>
+        <div class="inspector__body">
+          <header>
+            <h3>{{ card.name }}</h3>
+            <p class="muted">{{ i18n.t('pk.deck.group.' + card.supertype) }} · {{ card.subtypes.join(' · ') }}@if (card.evolvesFrom) { · {{ i18n.t('pk.deck.evolves') }} {{ card.evolvesFrom }} }</p>
+          </header>
+
+          <dl class="facts">
+            @if (card.hp) { <div><dt>HP</dt><dd class="num">{{ card.hp }}</dd></div> }
+            @if (card.types.length) { <div><dt>{{ i18n.t('pk.deck.type') }}</dt><dd>@for (t of card.types; track t) { <span class="energy" [attr.data-type]="t" [attr.title]="t">{{ t.charAt(0) }}</span> }</dd></div> }
+            @if (card.weaknesses.length) { <div><dt>{{ i18n.t('pk.deck.weakness') }}</dt><dd>@for (w of card.weaknesses; track w.type) { <span class="energy" [attr.data-type]="w.type" [attr.title]="w.type">{{ w.type.charAt(0) }}</span> {{ w.value }} }</dd></div> }
+            @if (card.supertype === 'POKEMON') { <div><dt>{{ i18n.t('pk.deck.retreat') }}</dt><dd>@for (c of card.retreatCost; track $index) { <span class="energy" data-type="Colorless">·</span> } @empty { — }</dd></div> }
+            @if (card.rarity) { <div><dt>{{ i18n.t('pk.deck.rarity') }}</dt><dd>{{ card.rarity }}</dd></div> }
+          </dl>
+
+          @if (card.abilities.length || card.attacks.length) {
+            <ul class="moves">
+              @for (a of card.abilities; track a.name) { <li><p class="moves__name"><span class="tag">{{ i18n.t('pk.deck.ability') }}</span> {{ a.name }}</p><p class="muted">{{ a.text }}</p></li> }
+              @for (a of card.attacks; track a.name) {
+                <li>
+                  <p class="moves__name">
+                    <span class="moves__cost">@for (c of a.cost; track $index) { <span class="energy" [attr.data-type]="c">{{ c === 'Colorless' ? '·' : c.charAt(0) }}</span> }</span>
+                    {{ a.name }}<span class="moves__dmg num">{{ a.damage }}</span>
+                  </p>
+                  @if (a.text) { <p class="muted">{{ a.text }}</p> }
+                </li>
+              }
+            </ul>
+          }
+
+          <footer class="inspector__actions">
+            <span class="qtyctl">
+              <button type="button" [attr.aria-label]="i18n.t('pk.deck.removeOne') + ' ' + card.name" (click)="remove(card)">−</button>
+              <span class="num">{{ qty(card) }}</span>
+              <button type="button" [attr.aria-label]="i18n.t('pk.deck.add') + ' ' + card.name" (click)="add(card)">+</button>
+            </span>
+            <button type="button" class="pk-btn pk-btn--blue small" (click)="add(card)">{{ i18n.t('pk.deck.addToDeck') }}</button>
+            <button type="button" class="pk-btn small" (click)="closeInspector()">{{ i18n.t('pk.deck.close') }}</button>
+          </footer>
+        </div>
+      </div>
+    }
+  </div>
+</pk-frame>

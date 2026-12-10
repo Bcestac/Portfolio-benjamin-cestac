@@ -1,0 +1,47 @@
+<section class="intro" id="top" aria-labelledby="intro-name">
+  <div class="container intro__frame">
+    <span class="intro__corner intro__corner--tl" aria-hidden="true"></span>
+    <span class="intro__corner intro__corner--tr" aria-hidden="true"></span>
+    <span class="intro__corner intro__corner--bl" aria-hidden="true"></span>
+    <span class="intro__corner intro__corner--br" aria-hidden="true"></span>
+
+    <p class="label intro__player reveal">{{ i18n.t('intro.player') }}</p>
+
+    <h1 id="intro-name" class="intro__name">
+      @for (part of nameParts; track part; let i = $index) {
+        <span class="intro__name-line reveal" [style.--i]="i + 1">{{ part }}</span>
+      }
+    </h1>
+
+    <p class="intro__class reveal" style="--i: 3">
+      <span class="intro__class-label label">{{ i18n.t('intro.class') }}</span>
+      {{ i18n.t('intro.classValue') }}<span class="intro__dot">.</span>
+    </p>
+
+    <dl class="intro__stats reveal" style="--i: 4">
+      <div>
+        <dt class="label">{{ i18n.t('intro.stack') }}</dt>
+        <dd>Java · Spring Boot · Angular</dd>
+      </div>
+      <div>
+        <dt class="label">{{ i18n.t('intro.guild') }}</dt>
+        <dd>UTN — FRC</dd>
+      </div>
+      <div>
+        <dt class="label">{{ i18n.t('intro.zone') }}</dt>
+        <dd>{{ profile.location }}</dd>
+      </div>
+      <div>
+        <dt class="label">{{ i18n.t('intro.status') }}</dt>
+        <dd>{{ profile.available ? i18n.t('hero.available') : i18n.t('hero.unavailable') }}</dd>
+      </div>
+    </dl>
+
+    <div class="intro__start reveal" style="--i: 5">
+      <button type="button" class="intro__button" (click)="start()">
+        <span class="intro__arrow" aria-hidden="true">▶</span>
+        {{ i18n.t('intro.start') }}
+      </button>
+    </div>
+  </div>
+</section>

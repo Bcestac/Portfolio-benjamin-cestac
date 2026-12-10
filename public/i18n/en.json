@@ -1,0 +1,623 @@
+{
+  "nav": {
+    "work": "Work",
+    "about": "About",
+    "stack": "Stack",
+    "contact": "Contact",
+    "menu": "Menu",
+    "close": "Close menu",
+    "main": "Main navigation",
+    "home": "Go to top",
+    "skip": "Skip to content"
+  },
+  "theme": {
+    "toLight": "Switch to light theme",
+    "toDark": "Switch to dark theme"
+  },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "es": "Español"
+  },
+  "hero": {
+    "available": "Available for work",
+    "unavailable": "Not available right now",
+    "cv": "Download CV"
+  },
+  "intro": {
+    "player": "Portfolio 2026",
+    "class": "Role",
+    "classValue": "Full Stack Developer",
+    "stack": "Main stack",
+    "guild": "University",
+    "zone": "Location",
+    "status": "Status",
+    "start": "Start"
+  },
+  "projects": {
+    "heading": "Selected work",
+    "labels": {
+      "details": "View details",
+      "hide": "Hide details",
+      "problem": "The problem",
+      "contributions": "My contributions",
+      "challenges": "Technical challenges",
+      "technologies": "Technologies",
+      "repo": "Repository",
+      "demo": "Live demo",
+      "inProgress": "In progress",
+      "screenshotPending": "Screenshot pending",
+      "solves": "What it solves",
+      "built": "How it was built",
+      "viewDetail": "View detail",
+      "hideDetail": "Hide detail"
+    },
+    "items": {
+      "learning-platform": {
+        "name": "Aulaquest",
+        "type": "Collaborative academic project · Full Stack",
+        "summary": "Educational platform that turns courses into interactive worlds: each subject is a map of units and challenges that unlock step by step, with experience, coins, rewards and AI tools for students, teachers and institutions. Built as 12 microservices by an agile team of 112 people. I worked on the challenge engine and the services around it. The Java and Spring Boot engine manages attempts and calculates XP from weighted rubrics. Regrading is idempotent, and services exchange grading and reward events through Kafka.",
+        "problem": "Students often drop out of the virtual classroom where they study. Aulaquest keeps everything in one place: they solve challenges, get graded and earn experience without ever leaving the platform.",
+        "contributions": [
+          "Challenge engine and attempt lifecycle management.",
+          "Business rules for grading and evaluation.",
+          "Proportional experience calculation based on rubrics.",
+          "Idempotent regrading and concurrency control.",
+          "Microservice integration, including Kafka events for grading and reward updates.",
+          "Database migrations with Flyway.",
+          "Unit and integration tests, and CI/CD pipeline optimization with GitHub Actions.",
+          "Reusable Angular components for student progress and instructor review."
+        ],
+        "challenges": [
+          "Keeping regrades idempotent so repeated events do not change the outcome twice.",
+          "Handling concurrent attempts without corrupting state.",
+          "Agreeing API contracts across teams and validating changes between services."
+        ],
+        "stages": {
+          "result": {
+            "label": "Results & XP",
+            "title": "A grade you can trace",
+            "summary": "After a practical challenge, the student sees the verdict, why, and how every XP point was earned, split by rubric criterion.",
+            "contributions": [
+              "Proportional XP calculation from weighted rubric criteria.",
+              "Result breakdown with the evidence behind each criterion.",
+              "Reusable Angular components for the student result view."
+            ],
+            "decisions": [
+              "XP is split proportionally to each criterion, so the bar and the table always add up.",
+              "Regrades are idempotent: repeating the same event does not change the outcome twice.",
+              "The correction runs in a sandbox and through static analysis; both feed the same rubric."
+            ]
+          },
+          "attempt": {
+            "label": "Solving",
+            "title": "Solve it in a real workspace",
+            "summary": "The student works on the challenge files in an editor, saves as they go, and submits when ready. Submitting asks for confirmation because it is final.",
+            "contributions": [
+              "Challenge engine and attempt lifecycle management.",
+              "Concurrency control, so concurrent attempts do not corrupt state.",
+              "Reusable Angular components for student progress."
+            ],
+            "decisions": [
+              "Submitting is final: the workspace turns read-only afterwards.",
+              "The submission takes the current content of every file, so nothing typed is lost.",
+              "This demo runs on local sample data: no backend is called and nothing is stored."
+            ]
+          },
+          "correction": {
+            "label": "Correction",
+            "title": "Correction that does not make you wait",
+            "summary": "The submission is corrected in the background. Pick a simulated outcome to see how each state is explained to the student.",
+            "contributions": [
+              "Business rules for grading and evaluation.",
+              "Kafka events for grading and reward updates.",
+              "Idempotent regrading."
+            ],
+            "decisions": [
+              "The correction runs in the background and its result is kept if the student leaves.",
+              "A grading failure is not a zero grade: the attempt can be regraded.",
+              "Idempotent regrades mean a repeated event never changes the outcome twice."
+            ]
+          }
+        }
+      },
+      "pokemon-deck-builder": {
+        "name": "Pokémon TCG",
+        "type": "Academic project · Full Stack",
+        "summary": "A full stack app to build Pokémon card decks and simulate matches against bots or other players. Angular validates decks as cards are added and saves them through a Spring Boot REST API. In multiplayer, actions sync over WebSocket and the client reloads the full match state on reconnect.",
+        "problem": "Playing the TCG means knowing and respecting many rules: copy limits, deck size, energies, turns and damage. Building a deck or playing online without a tool that enforces them leads to illegal decks, invalid moves and out-of-sync matches. The app checks every rule as you build the deck and lets an engine decide which moves are legal, with the same state for both players.",
+        "contributions": [
+          "Card catalog with search filters and card preview.",
+          "Deck creation and editing with real-time rule validation.",
+          "Personal deck management.",
+          "Frontend and backend integration.",
+          "Basic game engine.",
+          "Matches against bots and between players.",
+          "Session and lobby synchronization."
+        ],
+        "challenges": [
+          "Modelling game rules in a basic engine.",
+          "Keeping lobbies and sessions in sync between players.",
+          "Validating deck rules in real time."
+        ],
+        "stages": {
+          "deck": {
+            "label": "Deck builder",
+            "title": "A deck that validates itself",
+            "summary": "Search the XY1 catalog, inspect any card, and build a deck. Cards are limited by the game rules as you add them, and a live panel shows which rules the deck still misses.",
+            "contributions": [
+              "Deck creation and editing with real-time rule validation.",
+              "Personal deck management.",
+              "Frontend and backend integration."
+            ],
+            "decisions": [
+              "The rules live in computed signals, so the chips and the save button update on every change.",
+              "The 4-copy limit skips Basic Energy, and ACE SPEC cards are capped at one.",
+              "The catalog is loaded once from the public pokemontcg.io API, the same source the backend uses, and searched locally."
+            ]
+          },
+          "match": {
+            "label": "Match",
+            "title": "A match you can play",
+            "summary": "Turn by turn with real cards: attach energy, retreat, pass or attack. Attacking ends the turn, Pin Missile flips 4 coins, and weakness doubles the damage.",
+            "contributions": [
+              "Basic game engine.",
+              "Matches against bots and between players.",
+              "Modelling the game rules."
+            ],
+            "decisions": [
+              "Every action the player can take is a rule the engine checks, so the buttons only enable when the action is legal.",
+              "Coin flips are an engine event, so the client animates them instead of deciding them.",
+              "The rival turn is simulated locally here."
+            ]
+          },
+          "realtime": {
+            "label": "Real time",
+            "title": "Two players, one state",
+            "summary": "Actions are published to every connected player. When someone drops, they come back with the full game state instead of a partial history.",
+            "contributions": [
+              "Session and lobby synchronization.",
+              "Frontend and backend integration."
+            ],
+            "decisions": [
+              "Players subscribe to their own game channel and send actions through one WebSocket service.",
+              "Reconnecting reloads the whole state, so no action is lost.",
+              "The connection states shown are the ones the game shows: connecting, reconnecting and lost."
+            ]
+          }
+        }
+      }
+    }
+  },
+  "about": {
+    "heading": "About me",
+    "lead": "I'm a programming student building full stack software with Java, Spring Boot and Angular.",
+    "paragraphs": [
+      "Most of my experience comes from large collaborative academic projects: microservices, REST APIs, event-driven integration, automated testing and CI/CD.",
+      "I like understanding how the parts of a system fit together — business rules, contracts between services, the edge cases — and leaving code and documentation the next person can read.",
+      "I use AI tools as an assistant, not an author: I review, question and test what they produce."
+    ],
+    "facts": {
+      "education": {
+        "label": "Education",
+        "value": "Tecnicatura Universitaria en Programación — UTN FRC, Córdoba"
+      },
+      "focus": {
+        "label": "Focus",
+        "value": "Full Stack: Angular, TypeScript, Java, Spring Boot"
+      },
+      "interest": {
+        "label": "Interest",
+        "value": "Software architecture and problem solving"
+      },
+      "teamwork": {
+        "label": "Teamwork",
+        "value": "Projects with many teams, shared API contracts"
+      },
+      "learning": {
+        "label": "Learning",
+        "value": "Continuous, hands-on"
+      },
+      "ai": {
+        "label": "AI tools",
+        "value": "Used critically and responsibly"
+      }
+    }
+  },
+  "stack": {
+    "heading": "Tech stack",
+    "categories": {
+      "frontend": "Frontend",
+      "backend": "Backend",
+      "database": "Database",
+      "devops": "Development & DevOps",
+      "architecture": "Architecture & Practices"
+    }
+  },
+  "contact": {
+    "title": "Let's build something together",
+    "copy": "Copy",
+    "copied": "Copied",
+    "form": {
+      "regionLabel": "Contact form",
+      "fields": {
+        "name": {
+          "label": "name",
+          "placeholder": "your name"
+        },
+        "email": {
+          "label": "email",
+          "placeholder": "you@example.com"
+        },
+        "subject": {
+          "label": "subject",
+          "placeholder": "what's this about?"
+        },
+        "message": {
+          "label": "message",
+          "placeholder": "type your message..."
+        }
+      },
+      "counter": "characters",
+      "submit": "Send message",
+      "sending": "sending...",
+      "hint": "Sent directly, without leaving the page",
+      "errors": {
+        "nameRequired": "Enter your name.",
+        "nameInvalid": "Name must be a single line (max 100 chars).",
+        "emailRequired": "Enter your email address.",
+        "emailInvalid": "Enter a valid email address.",
+        "subjectRequired": "Enter a subject.",
+        "subjectInvalid": "Subject must be a single line (max 150 chars).",
+        "messageRequired": "Write a message.",
+        "messageTooShort": "Message is too short (at least 5 characters).",
+        "messageTooLong": "Message exceeds the 5000 character limit."
+      },
+      "sent": {
+        "title": "Message sent.",
+        "detail": "Thanks for reaching out — I'll reply to your email soon."
+      },
+      "error": {
+        "title": "Could not send the message right now.",
+        "rateLimited": "Too many messages sent recently. Please wait a few minutes and try again.",
+        "fallback": "You can also write to the email above, copy it, or open your mail app with this message:",
+        "openMailto": "Open in mail app",
+        "copyEmail": "Copy email",
+        "emailCopied": "Email copied"
+      }
+    }
+  },
+  "footer": {
+    "top": "Back to top"
+  },
+  "showcase": {
+    "nav": "Product stages",
+    "progress": "Progress through the product demo",
+    "contributions": "What we built",
+    "decisions": "Technical decisions",
+    "recreation": "Interactive recreation · simulated data"
+  },
+  "aq": {
+    "result": {
+      "challenge": "Bracket checker",
+      "type": "Practical",
+      "attempt": "Attempt 1 of 2",
+      "passedBadge": "Passed",
+      "failedBadge": "Not passed",
+      "resultLabel": "Challenge result",
+      "verdict": {
+        "passed": "You passed the challenge.",
+        "failed": "You did not pass the challenge.",
+        "detail": "You scored more than 60 points and met every condition."
+      },
+      "checks": {
+        "label": "Pass conditions",
+        "met": "Met:",
+        "grade": "grade above the pass mark",
+        "minimum": "Correctness above its minimum"
+      },
+      "result": "Challenge result",
+      "reward": "Reward",
+      "xpBar": "XP by criteria",
+      "xpHint": "Hover or focus a segment to see its XP.",
+      "dimensions": {
+        "correctness": {
+          "name": "Correctness",
+          "evidence": [
+            "18 of 20 sandbox tests passed.",
+            "One edge case (null input) throws."
+          ]
+        },
+        "performance": {
+          "name": "Performance",
+          "evidence": [
+            "Average 42 ms per test, one timeout on the large input.",
+            "Repeated string replacement grows quadratically."
+          ]
+        },
+        "complexity": {
+          "name": "Complexity",
+          "evidence": [
+            "Cyclomatic complexity 6, nesting depth 3."
+          ]
+        },
+        "style": {
+          "name": "Style",
+          "evidence": [
+            "Naming and structure are clear.",
+            "Missing documentation on the public method."
+          ]
+        }
+      },
+      "tablist": "Result sections",
+      "tabs": {
+        "breakdown": "Result breakdown",
+        "findings": "Findings",
+        "delivery": "Delivery review"
+      },
+      "col": {
+        "criterion": "Criterion",
+        "weight": "Weight",
+        "achievement": "Achieved",
+        "contribution": "Contribution"
+      },
+      "source": {
+        "sandbox": "Measured by running the submission in an isolated sandbox.",
+        "static": "Measured by static analysis of the submitted code."
+      },
+      "total": "Total",
+      "formula": "grade = Σ weight × achieved ÷ 100 · XP per criterion = max XP × its points ÷ 100",
+      "filter": "Filter by severity",
+      "severity": {
+        "ERROR": "Error",
+        "WARNING": "Warning",
+        "INFO": "Info"
+      },
+      "viewCode": "View in code",
+      "line": "line",
+      "findings": {
+        "npe": {
+          "message": "Null input throws a NullPointerException.",
+          "hint": "Return false (or reject it explicitly) before using the string."
+        },
+        "quadratic": {
+          "message": "Replacing pairs in a loop is quadratic on long inputs.",
+          "hint": "A single pass with a stack keeps it linear."
+        },
+        "nesting": {
+          "message": "Nested loops make the control flow hard to follow.",
+          "hint": "Extract the pair removal into a helper."
+        },
+        "alloc": {
+          "message": "A new array is allocated on every iteration.",
+          "hint": "Hoist the pair list into a constant."
+        },
+        "javadoc": {
+          "message": "The public method has no documentation.",
+          "hint": "Document the input and the returned value."
+        }
+      },
+      "run": {
+        "tests": "Tests",
+        "time": "Avg time",
+        "timeouts": "Timeouts"
+      },
+      "pickMark": "Select a marker in the code to read its comment."
+    },
+    "attempt": {
+      "title": "Solution workspace",
+      "inProgress": "In progress",
+      "submitted": "Submitted",
+      "discard": "Discard changes",
+      "reset": "Restore originals",
+      "save": "Save",
+      "submit": "Submit",
+      "again": "Reopen (demo)",
+      "workspace": "Solution workspace",
+      "files": "Files",
+      "unsavedDot": "Has unsaved changes",
+      "savedToast": "Saved",
+      "status": {
+        "saved": "Everything saved.",
+        "unsaved": "You have unsaved changes. Use Save or Ctrl+S, or submit to include them.",
+        "readOnly": "Attempt submitted: the workspace is read-only."
+      },
+      "confirmTitle": "Submit the attempt?",
+      "confirmSubtitle": "This action cannot be undone: you will not be able to save again after submitting.",
+      "confirmBody": "The current content of all the workspace files will be submitted.",
+      "cancel": "Cancel",
+      "confirm": "Confirm submission"
+    },
+    "correction": {
+      "title": "Submission result",
+      "simulate": "Simulated outcome",
+      "replay": "Replay",
+      "timeline": "Correction progress",
+      "status": {
+        "evaluating": "Evaluating your submission...",
+        "completed": "Evaluation completed",
+        "noCompile": "The submission does not compile",
+        "error": "The submission could not be evaluated"
+      },
+      "outcome": {
+        "completed": "Completed",
+        "noCompile": "Does not compile",
+        "error": "Grading error"
+      },
+      "stage": {
+        "received": "Submission received",
+        "running": "Running the tests",
+        "publishing": "Publishing the result"
+      },
+      "waitingTitle": "Correcting in the background",
+      "waitingBody": "The correction runs in the background. You do not need to wait on this screen.",
+      "waitingHint": "It usually takes a few minutes. If you close it, the result is kept and you will see it when you come back.",
+      "completedTitle": "Evaluation completed",
+      "passed": "Your submission passed the challenge's automated tests.",
+      "grade": "Grade",
+      "reviewHint": "You can see the detail per criterion in the full correction.",
+      "noCompileTitle": "Compilation errors",
+      "noCompile": "Your submission has compilation errors.",
+      "errorTitle": "The correction of this attempt failed",
+      "errorBody": "The grading environment could not evaluate the submission. This is not a zero grade: the attempt can be regraded.",
+      "regrade": "Regrade"
+    }
+  },
+  "pk": {
+    "deck": {
+      "title": "Deck Builder",
+      "cards": "Cards",
+      "inDeck": "Copies in the deck",
+      "add": "Add a copy of",
+      "panel": "Deck panel",
+      "name": "Deck name",
+      "draft": "Draft in progress",
+      "size": "Deck size",
+      "cardsUnit": "cards",
+      "group": {
+        "POKEMON": "Pokémon",
+        "TRAINER": "Trainer",
+        "ENERGY": "Energy"
+      },
+      "removeOne": "Remove a copy of",
+      "rule": {
+        "name": "Name",
+        "basic": "At least 1 Basic",
+        "ace": "ACE SPEC",
+        "copies": "Max. 4 per card"
+      },
+      "live": "Live validation",
+      "ready": "Ready to save",
+      "pending": "pending",
+      "error": {
+        "name": "The deck needs a name.",
+        "total": "The deck must have exactly 60 cards.",
+        "basic": "The deck must contain at least one Basic Pokémon.",
+        "ace": "You can only have 1 ACE SPEC card in the deck.",
+        "copies": "The deck cannot have more than 4 copies of the same card, except Basic Energy."
+      },
+      "save": "Save deck",
+      "saved": "Deck saved (demo only)",
+      "limit": {
+        "max": "The deck already has 60 cards.",
+        "copies": "At most 4 copies of the same card.",
+        "ace": "Only 1 ACE SPEC card."
+      },
+      "search": "Search cards",
+      "searchPlaceholder": "Search a Pokémon, trainer or energy…",
+      "filter": "Filter by card type",
+      "f": {
+        "ALL": "All",
+        "POKEMON": "Pokémon",
+        "TRAINER": "Trainer",
+        "ENERGY": "Energy"
+      },
+      "loading": "Loading the XY1 catalog…",
+      "results": "cards",
+      "offline": "Offline: showing sample cards. Retry",
+      "noResults": "No card matches your search.",
+      "more": "Show more",
+      "inspect": "Inspect",
+      "addToDeck": "Add to deck",
+      "close": "Close",
+      "evolves": "Evolves from",
+      "type": "Type",
+      "weakness": "Weakness",
+      "retreat": "Retreat",
+      "rarity": "Rarity",
+      "ability": "Ability",
+      "toGo": "more to complete the deck",
+      "over": "cards over the limit",
+      "ruleOk": "Complete"
+    },
+    "match": {
+      "turn": "Turn",
+      "phase": "Main",
+      "over": "Game over",
+      "mine": "Your turn",
+      "rival": "Rival's turn",
+      "history": "History",
+      "prizes": "Prizes",
+      "active": "Active",
+      "energy": "Energy",
+      "noEnergy": "No energy",
+      "attacks": "Active Pokémon's attacks",
+      "attack": "Attack",
+      "endsTurn": "Attacking ends your turn.",
+      "cancel": "Cancel",
+      "confirm": "Confirm",
+      "actions": "Turn actions",
+      "attach": "Attach energy",
+      "retreat": "Retreat",
+      "pass": "Pass turn",
+      "log": {
+        "attach": "You attached energy.",
+        "retreat": "You retreated your active Pokémon.",
+        "pass": "You passed the turn.",
+        "attack": "You attacked.",
+        "prize": "You took a prize.",
+        "rivalAttack": "Rival attacked."
+      },
+      "logEmpty": "The game is just starting.",
+      "heads": "HEADS",
+      "tails": "TAILS",
+      "coinFor": "Pin Missile: flip 4 coins",
+      "win": "You won the game",
+      "winText": "The rival ran out of Pokémon.",
+      "again": "Play again",
+      "weakness": "weakness",
+      "pinText": "Flip 4 coins. This attack does 10 damage times the number of heads."
+    },
+    "rt": {
+      "title": "Real-time match",
+      "subtitle": "Every action reaches both players. Cut one connection and watch it recover.",
+      "reset": "Reset",
+      "flow": "Connection flow",
+      "step": {
+        "connect": "Connect to the WebSocket",
+        "subscribe": "Subscribe to the game",
+        "publish": "Publish actions",
+        "reload": "Reload the state on reconnect"
+      },
+      "player": "Player",
+      "status": {
+        "connected": "Connected",
+        "reconnecting": "Reconnecting",
+        "lost": "Connection lost"
+      },
+      "lostText": "The connection to the server was lost.",
+      "you": "You",
+      "rival": "Rival",
+      "action": {
+        "attach": "attached energy.",
+        "attack": "attacked.",
+        "pass": "passed the turn."
+      },
+      "missed": "actions not received",
+      "do": {
+        "attach": "Attach energy",
+        "attack": "Attack",
+        "pass": "Pass turn"
+      },
+      "cut": "Cut connection",
+      "reconnect": "Reconnect",
+      "giveUp": "Lose connection",
+      "recovered": "Full state reloaded on reconnect: no action is lost.",
+      "turnA": "It is player A's turn.",
+      "turnB": "It is player B's turn.",
+      "server": "Server",
+      "published": "published"
+    }
+  },
+  "floating": {
+    "nav": {
+      "label": "Page sections",
+      "home": "home",
+      "work": "work",
+      "about": "about",
+      "stack": "stack",
+      "contact": "contact"
+    },
+    "top": "Back to top"
+  }
+}

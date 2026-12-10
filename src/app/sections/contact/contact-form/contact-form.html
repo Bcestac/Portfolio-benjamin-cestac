@@ -1,0 +1,228 @@
+<div class="terminal" role="region" [attr.aria-label]="i18n.t('contact.form.regionLabel')">
+  <div class="terminal__bar">
+    <p class="terminal__title">{{ i18n.t('contact.form.regionLabel') }}</p>
+  </div>
+
+  <form
+    class="terminal__body"
+    [attr.aria-busy]="isSending() ? 'true' : null"
+    (submit)="onSubmit($event)"
+    novalidate
+  >
+    <div class="terminal__hp" aria-hidden="true">
+      <label for="cf-website">Website</label>
+      <input
+        id="cf-website"
+        name="website"
+        type="text"
+        tabindex="-1"
+        autocomplete="off"
+        [value]="website()"
+        (input)="onWebsiteInput($event)"
+      />
+    </div>
+
+    <div class="terminal__field" [class.terminal__field--invalid]="showNameError()">
+      <div class="terminal__control">
+        <label class="terminal__label" for="cf-name">
+          {{ i18n.t('contact.form.fields.name.label') }}
+        </label>
+        <input
+          #nameInput
+          id="cf-name"
+          name="name"
+          type="text"
+          class="terminal__input"
+          autocomplete="name"
+          [readonly]="isSending()"
+          [attr.maxlength]="limits.name"
+          [placeholder]="i18n.t('contact.form.fields.name.placeholder')"
+          [value]="name()"
+          [attr.aria-invalid]="displayedNameError() ? 'true' : null"
+          [attr.aria-describedby]="displayedNameError() ? 'cf-name-error' : null"
+          required
+          (input)="onInput('name', $event)"
+          (blur)="markTouched('name')"
+        />
+        @if (displayedNameError(); as fieldErrorKey) {
+          <p id="cf-name-error" class="terminal__error" role="alert">
+            <span>{{ i18n.t(fieldErrorKey) }}</span>
+          </p>
+        }
+      </div>
+    </div>
+
+    <div class="terminal__field" [class.terminal__field--invalid]="showEmailError()">
+      <div class="terminal__control">
+        <label class="terminal__label" for="cf-email">
+          {{ i18n.t('contact.form.fields.email.label') }}
+        </label>
+        <input
+          #emailInput
+          id="cf-email"
+          name="email"
+          type="email"
+          inputmode="email"
+          class="terminal__input"
+          autocomplete="email"
+          [readonly]="isSending()"
+          [attr.maxlength]="limits.email"
+          [placeholder]="i18n.t('contact.form.fields.email.placeholder')"
+          [value]="email()"
+          [attr.aria-invalid]="displayedEmailError() ? 'true' : null"
+          [attr.aria-describedby]="displayedEmailError() ? 'cf-email-error' : null"
+          required
+          (input)="onInput('email', $event)"
+          (blur)="markTouched('email')"
+        />
+        @if (displayedEmailError(); as fieldErrorKey) {
+          <p id="cf-email-error" class="terminal__error" role="alert">
+            <span>{{ i18n.t(fieldErrorKey) }}</span>
+          </p>
+        }
+      </div>
+    </div>
+
+    <div class="terminal__field terminal__field--wide" [class.terminal__field--invalid]="showSubjectError()">
+      <div class="terminal__control">
+        <label class="terminal__label" for="cf-subject">
+          {{ i18n.t('contact.form.fields.subject.label') }}
+        </label>
+        <input
+          #subjectInput
+          id="cf-subject"
+          name="subject"
+          type="text"
+          class="terminal__input"
+          autocomplete="off"
+          [readonly]="isSending()"
+          [attr.maxlength]="limits.subject"
+          [placeholder]="i18n.t('contact.form.fields.subject.placeholder')"
+          [value]="subject()"
+          [attr.aria-invalid]="displayedSubjectError() ? 'true' : null"
+          [attr.aria-describedby]="displayedSubjectError() ? 'cf-subject-error' : null"
+          required
+          (input)="onInput('subject', $event)"
+          (blur)="markTouched('subject')"
+        />
+        @if (displayedSubjectError(); as fieldErrorKey) {
+          <p id="cf-subject-error" class="terminal__error" role="alert">
+            <span>{{ i18n.t(fieldErrorKey) }}</span>
+          </p>
+        }
+      </div>
+    </div>
+
+    <div class="terminal__field terminal__field--wide terminal__field--last" [class.terminal__field--invalid]="showMessageError()">
+      <div class="terminal__control">
+        <div class="terminal__label-row">
+          <label class="terminal__label" for="cf-message">
+            {{ i18n.t('contact.form.fields.message.label') }}
+          </label>
+          <span
+            id="cf-message-counter"
+            class="terminal__counter"
+            [class.terminal__counter--warn]="nearMessageLimit()"
+            [attr.aria-label]="messageLength() + ' / ' + limits.message + ' ' + i18n.t('contact.form.counter')"
+          >
+            {{ messageLength() }} / {{ limits.message }}
+          </span>
+        </div>
+        <textarea
+          #messageInput
+          id="cf-message"
+          name="message"
+          rows="3"
+          class="terminal__input terminal__textarea"
+          [readonly]="isSending()"
+          [attr.maxlength]="limits.message"
+          [placeholder]="i18n.t('contact.form.fields.message.placeholder')"
+          [value]="message()"
+          [attr.aria-invalid]="displayedMessageError() ? 'true' : null"
+          [attr.aria-describedby]="displayedMessageError() ? 'cf-message-error cf-message-counter' : 'cf-message-counter'"
+          required
+          (input)="onInput('message', $event)"
+          (blur)="markTouched('message')"
+        ></textarea>
+        @if (displayedMessageError(); as fieldErrorKey) {
+          <p id="cf-message-error" class="terminal__error" role="alert">
+            <span>{{ i18n.t(fieldErrorKey) }}</span>
+          </p>
+        }
+      </div>
+    </div>
+
+    <div class="terminal__actions">
+      <button
+        type="submit"
+        class="terminal__submit"
+        [class.terminal__submit--ready]="isValid() && !isSending()"
+        [disabled]="isSending()"
+      >
+        <span>{{ isSending() ? i18n.t('contact.form.sending') : i18n.t('contact.form.submit') }}</span>
+        @if (isSending()) {
+          <lucide-icon
+            class="terminal__spinner"
+            [img]="icons.LoaderCircle"
+            [size]="15"
+            [strokeWidth]="1.75"
+            aria-hidden="true"
+          />
+        }
+      </button>
+
+      <span class="terminal__hint">{{ i18n.t('contact.form.hint') }}</span>
+    </div>
+
+    @if (status() === 'sent') {
+      <div class="terminal__status terminal__status--sent" role="status" aria-live="polite">
+        <lucide-icon
+          class="terminal__status-icon"
+          [img]="icons.Check"
+          [size]="16"
+          [strokeWidth]="2"
+          aria-hidden="true"
+        />
+        <div class="terminal__status-copy">
+          <p>{{ i18n.t('contact.form.sent.title') }}</p>
+          <p class="terminal__status-muted">{{ i18n.t('contact.form.sent.detail') }}</p>
+        </div>
+      </div>
+    }
+
+    @if (status() === 'error') {
+      <div class="terminal__status terminal__status--error" role="alert" aria-live="assertive">
+        <lucide-icon
+          class="terminal__status-icon"
+          [img]="icons.AlertTriangle"
+          [size]="16"
+          [strokeWidth]="1.75"
+          aria-hidden="true"
+        />
+        <div class="terminal__status-copy">
+          <p>{{ i18n.t(errorKey()) }}</p>
+          <p class="terminal__status-muted">{{ i18n.t('contact.form.error.fallback') }}</p>
+          <div class="terminal__fallback-actions">
+            @if (fallbackMailtoHref(); as href) {
+              <a class="terminal__fallback-link" [href]="href">
+                <lucide-icon [img]="icons.Mail" [size]="14" [strokeWidth]="1.75" aria-hidden="true" />
+                <span>{{ i18n.t('contact.form.error.openMailto') }}</span>
+              </a>
+            }
+            <button type="button" class="terminal__fallback-btn" (click)="copyFallbackEmail()">
+              <lucide-icon
+                [img]="emailCopied() ? icons.Check : icons.Copy"
+                [size]="14"
+                [strokeWidth]="1.75"
+                aria-hidden="true"
+              />
+              <span>
+                {{ emailCopied() ? i18n.t('contact.form.error.emailCopied') : profile.email }}
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+  </form>
+</div>

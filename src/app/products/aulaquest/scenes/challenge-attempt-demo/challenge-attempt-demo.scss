@@ -1,0 +1,295 @@
+:host {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+  padding: 0;
+}
+ul,
+ol {
+  list-style: none;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+.num {
+  font-family: var(--aq-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.muted {
+  color: var(--aq-text-muted);
+}
+:focus-visible {
+  outline: 2px solid var(--aq-accent-primary-fill);
+  outline-offset: 2px;
+}
+.aq-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 14px;
+  font-family: var(--aq-font-ui);
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--aq-text-primary);
+  background: transparent;
+  border: 1px solid var(--aq-border-control);
+  border-radius: var(--aq-radius-control);
+  cursor: pointer;
+  transition: background 120ms, border-color 120ms;
+}
+.aq-btn:hover:not(:disabled) {
+  background: var(--aq-bg-surface-alt);
+}
+.aq-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.aq-btn--primary {
+  color: var(--aq-on-accent-primary);
+  background: var(--aq-accent-primary-fill);
+  border-color: var(--aq-accent-primary-fill);
+  border-bottom: 3px solid color-mix(in srgb, #000 35%, var(--aq-accent-primary-fill));
+}
+.aq-btn--primary:hover:not(:disabled) {
+  background: color-mix(in srgb, #fff 12%, var(--aq-accent-primary-fill));
+}
+.aq-btn--link {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  color: var(--aq-accent-primary);
+  text-decoration: underline;
+}
+.aq-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--aq-badge-text);
+  background: var(--aq-badge-bg);
+  border: 1px solid var(--aq-badge-border);
+  border-radius: 999px;
+}
+.aq-badge--success {
+  color: var(--aq-badge-success-text);
+  background: var(--aq-badge-success-bg);
+  border-color: var(--aq-badge-success-border);
+}
+.aq-badge--danger {
+  color: var(--aq-badge-danger-text);
+  background: var(--aq-badge-danger-bg);
+  border-color: var(--aq-badge-danger-border);
+}
+.aq-badge--warning {
+  color: var(--aq-badge-warning-text);
+  background: var(--aq-badge-warning-bg);
+  border-color: var(--aq-badge-warning-border);
+}
+.aq-badge--neutral {
+  color: var(--aq-badge-neutral-text);
+  background: var(--aq-badge-neutral-bg);
+  border-color: var(--aq-badge-neutral-border);
+}
+.aq-card {
+  background: var(--aq-bg-surface);
+  border: 1px solid var(--aq-border-subtle);
+  border-radius: var(--aq-radius-card);
+}
+.aq-field {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--aq-text-secondary);
+}
+.aq-field input[type=text],
+.aq-field input[type=number],
+.aq-field input[type=date],
+.aq-field textarea,
+.aq-field select {
+  width: 100%;
+  padding: 7px 10px;
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--aq-text-primary);
+  background: var(--aq-bg-app);
+  border: 1px solid var(--aq-border-control);
+  border-radius: var(--aq-radius-control);
+}
+.aq-field textarea {
+  min-height: 70px;
+  resize: none;
+}
+.aq-field .hint {
+  font-weight: 400;
+  font-size: 11px;
+  color: var(--aq-text-muted);
+}
+.aq-field .error {
+  font-weight: 400;
+  font-size: 11px;
+  color: var(--aq-accent-danger);
+}
+.screen {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  height: 100%;
+  padding: 16px 20px;
+}
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.top__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.top__title h2 {
+  font-size: 20px;
+  font-weight: 700;
+}
+.actions {
+  display: flex;
+  gap: 6px;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  min-height: 0;
+  overflow: hidden;
+}
+.tree {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: 10px 6px;
+  border-right: 1px solid var(--aq-border-subtle);
+  background: var(--aq-bg-surface-alt);
+}
+.tree__file {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 6px 10px;
+  font-size: 12px;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: var(--aq-radius-control);
+  cursor: pointer;
+  color: var(--aq-text-secondary);
+}
+.tree__file:hover {
+  background: var(--aq-bg-surface);
+}
+.tree__file[aria-selected=true] {
+  color: var(--aq-text-primary);
+  background: var(--aq-badge-bg);
+  box-shadow: inset 2px 0 0 var(--aq-accent-primary);
+}
+.dot {
+  width: 7px;
+  height: 7px;
+  background: var(--aq-accent-gold);
+  border-radius: 50%;
+}
+.editor {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  background: #1e1e1e;
+}
+.editor textarea {
+  display: block;
+  width: 100%;
+  min-height: 100%;
+  padding: 14px 16px;
+  font-family: var(--aq-font-mono);
+  font-size: 13px;
+  line-height: 1.55;
+  color: #d4d4d4;
+  tab-size: 4;
+  background: transparent;
+  border: 0;
+  resize: none;
+  overflow: hidden;
+  white-space: pre;
+}
+.editor textarea:focus-visible {
+  outline: 2px solid var(--aq-accent-primary-fill);
+  outline-offset: -2px;
+}
+.editor textarea:disabled {
+  opacity: 0.75;
+}
+.status {
+  font-size: 12px;
+  color: var(--aq-text-muted);
+}
+.status.is-warn {
+  color: var(--aq-accent-gold);
+}
+.status .ok {
+  margin-left: 8px;
+  color: var(--aq-accent-success);
+}
+.dialog {
+  margin: auto;
+  padding: 0;
+  width: min(440px, calc(100vw - 32px));
+  max-width: 100%;
+  color: var(--aq-text-primary);
+  font-family: var(--aq-font-ui);
+  font-size: 13px;
+  line-height: 1.45;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
+}
+.dialog::backdrop {
+  background: rgba(5, 8, 14, 0.7);
+}
+.dialog__surface {
+  display: grid;
+  gap: 8px;
+  padding: 20px;
+}
+.dialog h3 {
+  font-size: 17px;
+}
+.dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}

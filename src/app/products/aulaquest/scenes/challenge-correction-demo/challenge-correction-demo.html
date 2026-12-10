@@ -1,0 +1,65 @@
+<aq-frame>
+  <div class="screen">
+    <header class="top">
+      <div class="top__title">
+        <h2>{{ i18n.t('aq.correction.title') }}</h2>
+        <span class="aq-badge">{{ i18n.t('aq.result.challenge') }}</span>
+      </div>
+      <span class="aq-badge" [class.aq-badge--warning]="state() === 'evaluating'" [class.aq-badge--success]="state() === 'completed'" [class.aq-badge--danger]="state() === 'noCompile' || state() === 'error'">
+        {{ i18n.t('aq.correction.status.' + state()) }}
+      </span>
+    </header>
+
+    <div class="sim aq-card" role="group" [attr.aria-label]="i18n.t('aq.correction.simulate')">
+      <p class="sim__label">{{ i18n.t('aq.correction.simulate') }}</p>
+      <div class="sim__options">
+        @for (o of outcomes; track o) {
+          <button type="button" class="chip" [attr.aria-pressed]="outcome() === o" (click)="choose(o)">{{ i18n.t('aq.correction.outcome.' + o) }}</button>
+        }
+        <button type="button" class="aq-btn aq-btn--link" (click)="play()">{{ i18n.t('aq.correction.replay') }}</button>
+      </div>
+    </div>
+
+    <section class="stage aq-card" [attr.aria-label]="i18n.t('aq.correction.timeline')">
+      <ol class="timeline">
+        @for (s of stages; track s; let i = $index) {
+          <li class="tl" [attr.data-state]="stageState(i)" [attr.data-failed]="!running() && i === 1 && outcome() !== 'completed' ? 'true' : null">
+            <span class="tl__dot" aria-hidden="true">
+              @if (stageState(i) === 'done') { ✓ } @else if (!running() && i === 1 && outcome() !== 'completed') { ! } @else { {{ i + 1 }} }
+            </span>
+            <span>{{ i18n.t('aq.correction.stage.' + s) }}</span>
+          </li>
+        }
+      </ol>
+
+      <div class="message" role="status" aria-live="polite">
+        @switch (state()) {
+          @case ('evaluating') {
+            <h3>{{ i18n.t('aq.correction.waitingTitle') }}</h3>
+            <p>{{ i18n.t('aq.correction.waitingBody') }}</p>
+            <p class="muted">{{ i18n.t('aq.correction.waitingHint') }}</p>
+          }
+          @case ('completed') {
+            <h3 class="ok">{{ i18n.t('aq.correction.completedTitle') }}</h3>
+            <p>{{ i18n.t('aq.correction.passed') }}</p>
+            <p class="grade num">{{ i18n.t('aq.correction.grade') }}: 77.5</p>
+            <p class="muted">{{ i18n.t('aq.correction.reviewHint') }}</p>
+          }
+          @case ('noCompile') {
+            <h3 class="bad">{{ i18n.t('aq.correction.noCompileTitle') }}</h3>
+            <p>{{ i18n.t('aq.correction.noCompile') }}</p>
+            <pre class="log num">BracketChecker.java:9: error: ';' expected
+        s = s.replace(pair, "")
+                              ^
+1 error</pre>
+          }
+          @case ('error') {
+            <h3 class="bad">{{ i18n.t('aq.correction.errorTitle') }}</h3>
+            <p>{{ i18n.t('aq.correction.errorBody') }}</p>
+            <button type="button" class="aq-btn" (click)="choose('completed')">{{ i18n.t('aq.correction.regrade') }}</button>
+          }
+        }
+      </div>
+    </section>
+  </div>
+</aq-frame>

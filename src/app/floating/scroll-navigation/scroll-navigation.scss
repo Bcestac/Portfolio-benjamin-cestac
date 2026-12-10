@@ -1,0 +1,164 @@
+:host {
+  position: absolute;
+  top: 50%;
+  right: clamp(0.4rem, 0.15rem + 1.2vw, 1.25rem);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.snav {
+  --rail-h: min(50vh, 26rem);
+  --dot: 0.4rem;
+  position: relative;
+  display: block;
+  height: var(--rail-h);
+  width: 2px;
+}
+
+.snav__track,
+.snav__stops {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Base line, filled segment and glowing head */
+.snav__rail,
+.snav__fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2px;
+  height: 100%;
+  border-radius: 1px;
+}
+.snav__rail {
+  background: var(--border-strong);
+  opacity: 0.55;
+}
+.snav__fill {
+  background: linear-gradient(to bottom, var(--accent-2), var(--accent-fill));
+  transform-origin: top;
+  transform: scaleY(var(--p, 0));
+  will-change: transform;
+}
+.snav__head {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--p, 0) * 100%);
+  width: 0.5rem;
+  height: 0.5rem;
+  margin: -0.25rem 0 0 -0.25rem;
+  border-radius: 50%;
+  background: var(--accent-2);
+  box-shadow:
+    0 0 0.5rem 0.1rem rgb(var(--glow-color) / var(--float-glow-a)),
+    0 0 1.4rem 0.2rem rgb(var(--glow-color) / calc(var(--float-glow-a) * 0.55));
+  will-change: top;
+}
+
+/* Section stops */
+.snav__stop {
+  position: absolute;
+  top: calc(var(--at) * 100%);
+  left: 50%;
+  width: 0;
+  height: 0;
+}
+.snav__link {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 0;
+  height: 0;
+  pointer-events: auto;
+  outline: none;
+}
+/* 28px hit area around each 6px dot */
+.snav__link::before {
+  content: "";
+  position: absolute;
+  inset: -0.875rem;
+  border-radius: 50%;
+}
+.snav__dot {
+  position: absolute;
+  top: calc(var(--dot) / -2);
+  left: calc(var(--dot) / -2);
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: 50%;
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  box-sizing: border-box;
+  transition:
+    background-color 0.35s var(--ease-out),
+    border-color 0.35s var(--ease-out),
+    transform 0.35s var(--ease-out),
+    box-shadow 0.35s var(--ease-out);
+}
+.snav__link.is-passed .snav__dot {
+  background: var(--accent-fill);
+  border-color: var(--accent-fill);
+}
+.snav__link.is-active .snav__dot {
+  background: var(--accent-2);
+  border-color: var(--accent-2);
+  transform: scale(1.6);
+  box-shadow: 0 0 0.6rem 0.05rem rgb(var(--glow-color) / var(--float-glow-a));
+}
+.snav__link:hover .snav__dot {
+  border-color: var(--accent-2);
+  transform: scale(1.5);
+}
+.snav__link:focus-visible .snav__dot {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* Technical monospaced label next to the active dot. Set vertically so it lives in the page's
+   side margin instead of overlapping the content column. */
+.snav__label {
+  position: absolute;
+  top: 0;
+  right: 0.85rem;
+  transform: translate(0.4rem, -50%);
+  writing-mode: vertical-rl;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  color: var(--text-muted);
+  padding: 0.4rem 0.12rem;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  opacity: 0;
+  transition:
+    opacity 0.3s var(--ease-out),
+    transform 0.4s var(--ease-out),
+    color 0.3s var(--ease-out);
+}
+.snav__link.is-active .snav__label {
+  opacity: 1;
+  transform: translate(0, -50%);
+  color: var(--accent-text);
+}
+/* Preview the label on hover/keyboard focus too */
+.snav__link:hover .snav__label,
+.snav__link:focus-visible .snav__label {
+  opacity: 0.9;
+  transform: translate(0, -50%);
+}
+
+/* Small screens: keep the rail slim and drop the text so it never covers content */
+@media (max-width: 767px) {
+  .snav {
+    --rail-h: min(34vh, 14rem);
+  }
+  .snav__label {
+    display: none;
+  }
+}

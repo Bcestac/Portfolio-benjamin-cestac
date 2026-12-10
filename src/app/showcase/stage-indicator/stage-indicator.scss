@@ -1,0 +1,62 @@
+:host {
+  display: block;
+}
+.indicator {
+  display: grid;
+  gap: var(--space-3);
+}
+.indicator__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.indicator__step {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: 0.2rem 0;
+  font: inherit;
+  color: var(--text-muted);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  cursor: pointer;
+  transition: color var(--duration) var(--ease-out), border-color var(--duration) var(--ease-out);
+}
+.indicator__step:hover {
+  color: var(--text);
+}
+.indicator__step[aria-current=step] {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+.indicator__num {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.08em;
+}
+.indicator__name {
+  font-family: var(--font-heading);
+  font-size: var(--fs-small);
+  letter-spacing: -0.01em;
+}
+.indicator__track {
+  height: 2px;
+  background: var(--border);
+  overflow: hidden;
+}
+.indicator__fill {
+  display: block;
+  height: 100%;
+  background:
+    linear-gradient(
+      90deg,
+      var(--accent),
+      var(--accent-2));
+  box-shadow: 0 0 0.75rem rgb(var(--glow-color)/0.6);
+  transform-origin: left;
+  transition: transform 200ms linear;
+}

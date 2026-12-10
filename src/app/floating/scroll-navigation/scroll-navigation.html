@@ -1,0 +1,24 @@
+<nav class="snav" [attr.aria-label]="i18n.t('floating.nav.label')" [style.--p]="fraction()">
+  <div class="snav__track" aria-hidden="true">
+    <span class="snav__rail"></span>
+    <span class="snav__fill"></span>
+    <span class="snav__head"></span>
+  </div>
+  <ol class="snav__stops">
+    @for (stop of stops; track stop.id; let i = $index) {
+      <li class="snav__stop" [style.--at]="i / last">
+        <a
+          class="snav__link"
+          [href]="'#' + stop.id"
+          [class.is-active]="i === activeIndex()"
+          [class.is-passed]="i < activeIndex()"
+          [attr.aria-current]="i === activeIndex() ? 'location' : null"
+        >
+          <span class="visually-hidden">{{ i18n.t(stop.labelKey) }}</span>
+          <span class="snav__dot" aria-hidden="true"></span>
+          <span class="snav__label" aria-hidden="true">// {{ i18n.t(stop.labelKey) }}</span>
+        </a>
+      </li>
+    }
+  </ol>
+</nav>

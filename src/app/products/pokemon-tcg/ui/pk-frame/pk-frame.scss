@@ -1,0 +1,40 @@
+:host {
+  all: initial;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  box-sizing: border-box;
+  --color-bg: #0a0c10;
+  --color-surface-card: #151821;
+  --color-surface-mat: #0f172a;
+  --color-surface-zone: #1e293b;
+  --color-border: #334155;
+  --color-text: #e2e8f0;
+  --color-text-muted: #94a3b8;
+  --color-primary: #ff0000;
+  --color-primary-hover: #cc0000;
+  --color-secondary: #ffcb05;
+  --color-tertiary: #3b4cca;
+  --color-turn-mine: #2563eb;
+  --color-success: #16a34a;
+  --color-error: #dc2626;
+  --color-warning: #f59e0b;
+  --color-hp-high: #22c55e;
+  --color-hp-mid: #eab308;
+  --color-hp-low: #ef4444;
+  --color-energy-grass: #5ec46a;
+  --color-energy-fire: #ff6b4a;
+  --color-energy-water: #4aa3ff;
+  --color-energy-colorless: #d6d6d6;
+  font-family:
+    ui-sans-serif,
+    system-ui,
+    "Segoe UI",
+    sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--color-text);
+  background: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+}

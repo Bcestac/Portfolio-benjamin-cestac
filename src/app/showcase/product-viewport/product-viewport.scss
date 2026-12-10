@@ -1,0 +1,62 @@
+:host {
+  display: block;
+}
+.viewport {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow:
+    var(--shadow-lg),
+    var(--glow),
+    var(--highlight);
+}
+.viewport__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: 2rem;
+  padding-inline: var(--space-3);
+  border-bottom: 1px solid var(--border);
+  background: var(--elevated);
+}
+.viewport__dots {
+  display: inline-flex;
+  gap: 0.35rem;
+}
+.viewport__dots i {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--border);
+}
+.viewport__title {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.viewport__tag {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.04em;
+  color: var(--accent-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.viewport__screen {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.viewport__sizer {
+  position: relative;
+}
+.viewport__canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: top left;
+}

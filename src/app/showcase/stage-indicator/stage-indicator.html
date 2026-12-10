@@ -1,0 +1,20 @@
+<nav class="indicator" [attr.aria-label]="i18n.t('showcase.nav')">
+  <ol class="indicator__list">
+    @for (stage of stages(); track stage.id; let i = $index) {
+      <li>
+        <button
+          type="button"
+          class="indicator__step"
+          [attr.aria-current]="active() === i ? 'step' : null"
+          (click)="selected.emit(i)"
+        >
+          <span class="indicator__num">0{{ i + 1 }}</span>
+          <span class="indicator__name">{{ i18n.t(stage.labelKey) }}</span>
+        </button>
+      </li>
+    }
+  </ol>
+  <div class="indicator__track" role="progressbar" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="percent()" [attr.aria-label]="i18n.t('showcase.progress')">
+    <span class="indicator__fill" [style.transform]="'scaleX(' + progress() + ')'"></span>
+  </div>
+</nav>

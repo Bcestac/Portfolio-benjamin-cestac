@@ -1,0 +1,23 @@
+<section class="about" id="about" aria-labelledby="about-title">
+  <div class="container">
+    <app-section-heading number="02" [title]="i18n.t('about.heading')" headingId="about-title" />
+
+    <div class="about__grid grid">
+      <div class="about__text" appReveal>
+        <p class="about__lead">{{ i18n.t('about.lead') }}</p>
+        @for (p of i18n.list('about.paragraphs'); track p) {
+          <p>{{ p }}</p>
+        }
+      </div>
+
+      <dl class="about__facts" appReveal style="--i: 1">
+        @for (fact of facts; track fact; let i = $index) {
+          <div class="about__fact">
+            <dt class="label">0{{ i + 1 }} · {{ i18n.t('about.facts.' + fact + '.label') }}</dt>
+            <dd>{{ i18n.t('about.facts.' + fact + '.value') }}</dd>
+          </div>
+        }
+      </dl>
+    </div>
+  </div>
+</section>

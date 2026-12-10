@@ -1,0 +1,58 @@
+<section class="contact" id="contact" aria-labelledby="contact-title">
+  <div class="container">
+    <p class="label contact__index">04 — {{ i18n.t('nav.contact') }}</p>
+
+    <h2 id="contact-title" class="contact__title" appReveal>
+      {{ i18n.t('contact.title') }}<span class="contact__dot">.</span>
+    </h2>
+
+    <p class="contact__status label" appReveal style="--i: 1">
+      <span class="contact__pulse" [class.contact__pulse--off]="!profile.available" aria-hidden="true"></span>
+      {{ profile.available ? i18n.t('hero.available') : i18n.t('hero.unavailable') }}
+    </p>
+
+    <div class="contact__grid">
+    <ul class="contact__list" appReveal style="--i: 2">
+      <li class="contact__row">
+        <a class="contact__link" [href]="'mailto:' + profile.email">
+          <lucide-icon [img]="icons.Mail" [size]="22" [strokeWidth]="1.5" aria-hidden="true" />
+          <span class="contact__value">{{ profile.email }}</span>
+        </a>
+        <button type="button" class="contact__copy" (click)="copyEmail()">
+          <lucide-icon [img]="copied() ? icons.Check : icons.Copy" [size]="16" [strokeWidth]="1.75" aria-hidden="true" />
+          {{ copied() ? i18n.t('contact.copied') : i18n.t('contact.copy') }}
+        </button>
+      </li>
+
+      @if (profile.github; as url) {
+        <li class="contact__row">
+          <a class="contact__link" [href]="url" target="_blank" rel="noopener noreferrer">
+            <lucide-icon [img]="icons.Github" [size]="22" [strokeWidth]="1.5" aria-hidden="true" />
+            <span class="contact__value">GitHub</span>
+            <lucide-icon [img]="icons.ArrowUpRight" [size]="18" [strokeWidth]="1.5" aria-hidden="true" />
+          </a>
+        </li>
+      }
+      @if (profile.linkedin; as url) {
+        <li class="contact__row">
+          <a class="contact__link" [href]="url" target="_blank" rel="noopener noreferrer">
+            <lucide-icon [img]="icons.Linkedin" [size]="22" [strokeWidth]="1.5" aria-hidden="true" />
+            <span class="contact__value">LinkedIn</span>
+            <lucide-icon [img]="icons.ArrowUpRight" [size]="18" [strokeWidth]="1.5" aria-hidden="true" />
+          </a>
+        </li>
+      }
+      @if (cvUrl(); as url) {
+        <li class="contact__row">
+          <a class="contact__link" [href]="url" download>
+            <span class="contact__value">{{ i18n.t('hero.cv') }}</span>
+            <lucide-icon [img]="icons.ArrowUpRight" [size]="18" [strokeWidth]="1.5" aria-hidden="true" />
+          </a>
+        </li>
+      }
+    </ul>
+
+    <app-contact-form appReveal style="--i: 3" />
+    </div>
+  </div>
+</section>

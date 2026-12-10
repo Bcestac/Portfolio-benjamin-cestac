@@ -1,0 +1,8 @@
+<button
+  type="button"
+  class="theme-switch"
+  [attr.aria-label]="theme.isDark() ? i18n.t('theme.toLight') : i18n.t('theme.toDark')"
+  (click)="theme.toggle()"
+>
+  <lucide-icon [img]="theme.isDark() ? Sun : Moon" [size]="18" [strokeWidth]="1.5" aria-hidden="true" />
+</button>

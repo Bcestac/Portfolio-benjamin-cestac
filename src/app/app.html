@@ -1,0 +1,16 @@
+<a class="skip-link" href="#main">{{ i18n.t('nav.skip') }}</a>
+@if (immersive) {
+  <app-request-scene />
+}
+<app-navbar />
+
+<main id="main">
+  <app-intro />
+  <app-projects />
+  <app-about />
+  <app-tech-stack />
+  <app-contact />
+</main>
+
+<app-footer />
+<app-floating-controls />

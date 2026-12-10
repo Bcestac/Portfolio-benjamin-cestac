@@ -1,0 +1,112 @@
+:host {
+  display: block;
+}
+.contact {
+  display: flex;
+  min-height: 100svh;
+  align-items: center;
+  padding-block: var(--space-section);
+}
+.contact .container {
+  display: grid;
+  gap: var(--space-8);
+}
+.contact__title {
+  max-width: 12ch;
+  font-size: clamp(3rem, 1rem + 9vw, 9.5rem);
+  line-height: 0.92;
+  letter-spacing: -0.055em;
+}
+.contact__dot {
+  color: var(--accent);
+}
+.contact__status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text);
+  margin: 0;
+}
+.contact__pulse {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: pulse-ring 2s ease-out infinite;
+}
+.contact__pulse--off {
+  background: var(--text-muted);
+  animation: none;
+}
+.contact__grid {
+  display: grid;
+  gap: var(--space-6);
+  align-items: start;
+  margin-top: var(--space-4);
+}
+@media (min-width: 1024px) {
+  .contact__grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: var(--space-8);
+  }
+}
+.contact__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  padding: var(--space-2) var(--space-8);
+  background: var(--panel);
+  border: 1px solid var(--border);
+}
+.contact__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+.contact__row:last-child {
+  border-bottom: 0;
+}
+.contact__link {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-4) 0;
+  text-decoration: none;
+  transition: color var(--duration) var(--ease-out), padding var(--duration) var(--ease-out);
+}
+.contact__link:hover {
+  color: var(--accent-text);
+  padding-left: var(--space-2);
+}
+.contact__value {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--font-heading);
+  font-size: clamp(1.1rem, 0.9rem + 1vw, 1.75rem);
+  letter-spacing: -0.02em;
+}
+.contact__copy {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.4rem 0.7rem;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: border-color var(--duration) var(--ease-out), color var(--duration) var(--ease-out);
+}
+.contact__copy:hover {
+  border-color: var(--accent);
+  color: var(--accent-text);
+}

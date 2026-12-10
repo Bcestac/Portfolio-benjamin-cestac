@@ -1,0 +1,100 @@
+:host {
+  display: block;
+}
+
+@keyframes blob-morph-alt {
+  0%,
+  100% {
+    border-radius: 45% 55% 65% 35% / 55% 40% 60% 45%;
+  }
+  33% {
+    border-radius: 62% 38% 42% 58% / 38% 62% 38% 62%;
+  }
+  66% {
+    border-radius: 38% 62% 55% 45% / 62% 48% 52% 38%;
+  }
+}
+@keyframes nudge {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+.top {
+  --size: clamp(2.5rem, 2.2rem + 1vw, 3rem);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  margin-inline: auto;
+  padding: 0;
+  border: 0;
+  color: var(--float-icon);
+  cursor: pointer;
+  background: var(--float-idle);
+  border-radius: 45% 55% 65% 35% / 55% 40% 60% 45%;
+  animation: blob-morph-alt 7s ease-in-out infinite -2s;
+  box-shadow:
+    inset 0 1px 0 var(--float-rim),
+    inset 0 -0.4rem 0.8rem rgb(0 0 0 / 0.18),
+    0 0.4rem 1rem rgb(var(--shadow-color) / 0.32),
+    0 0 1.2rem rgb(var(--glow-color) / calc(var(--float-glow-a) * 0.6));
+  /* Hidden state: fades + sinks; visibility keeps it out of the tab order and pointer events */
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(0.75rem) scale(0.7);
+  transition:
+    opacity 0.4s var(--ease-out),
+    transform 0.5s var(--ease-out),
+    visibility 0s linear 0.5s,
+    box-shadow 0.4s var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.top::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at 30% 24%, rgb(255 255 255 / 0.3), transparent 55%);
+  pointer-events: none;
+}
+.top.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+.top.is-visible lucide-icon {
+  animation: nudge 3.2s ease-in-out infinite;
+}
+.top.is-visible:hover {
+  transform: scale(1.1) translateY(-2px);
+  animation-duration: 3.5s;
+  background: var(--float-active);
+  box-shadow:
+    inset 0 1px 0 var(--float-rim),
+    0 0.6rem 1.25rem rgb(var(--shadow-color) / 0.38),
+    0 0 2rem rgb(var(--glow-color) / var(--float-glow-a));
+}
+.top.is-visible:active {
+  transform: scale(0.94);
+}
+.top:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .top,
+  .top:hover {
+    animation: none;
+  }
+  .top.is-visible lucide-icon {
+    animation: none;
+  }
+}

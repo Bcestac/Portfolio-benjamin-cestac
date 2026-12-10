@@ -1,0 +1,20 @@
+<section class="stack" id="stack" aria-labelledby="stack-title">
+  <div class="container">
+    <app-section-heading number="03" [title]="i18n.t('stack.heading')" headingId="stack-title" />
+
+    <div class="stack__grid">
+      @for (group of groups; track group.category; let i = $index) {
+        <section class="stack__group" appReveal [style.--i]="i" [attr.aria-labelledby]="'stack-' + group.category">
+          <h3 class="stack__title label" [id]="'stack-' + group.category">
+            0{{ i + 1 }} — {{ i18n.t('stack.categories.' + group.category) }}
+          </h3>
+          <ul class="stack__list">
+            @for (tech of group.items; track tech.id) {
+              <li>{{ tech.name }}</li>
+            }
+          </ul>
+        </section>
+      }
+    </div>
+  </div>
+</section>

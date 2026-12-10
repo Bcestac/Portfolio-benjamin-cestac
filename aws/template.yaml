@@ -1,0 +1,93 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Portfolio contact API (AWS HTTP API Gateway v2 + Node.js Lambda) reusing api/contact.ts
+  with configured CORS origins, Secrets Manager reference for RESEND_API_KEY, and stage throttling.
+  Build the standalone Lambda artifact with `npm run build:aws` before deploying this template.
+
+Parameters:
+  AllowedOrigins:
+    Type: CommaDelimitedList
+    Description: >
+      Comma-separated exact HTTPS browser origins allowed by HTTP API CORS (for example,
+      https://yourdomain.com,https://main.<app-id>.amplifyapp.com). Avoid wildcard "*" in production.
+  ResendSecretId:
+    Type: String
+    MinLength: 1
+    Description: >
+      AWS Secrets Manager secret name or ARN storing the Resend API key.
+  ResendSecretJsonKey:
+    Type: String
+    Default: RESEND_API_KEY
+    Description: >
+      JSON key inside the Secrets Manager secret string (matches {"RESEND_API_KEY":"re_..."}).
+  ContactFrom:
+    Type: String
+    Default: 'Portfolio <onboarding@resend.dev>'
+    Description: Verified sender address used when delivering contact messages via Resend.
+  ContactTo:
+    Type: String
+    Default: bcestac12@gmail.com
+    Description: Recipient email address that receives contact form submissions.
+  ThrottlingRateLimit:
+    Type: Number
+    Default: 5
+    MinValue: 1
+    Description: Shared API Gateway steady-state throttling limit (requests per second) across all Lambda instances.
+  ThrottlingBurstLimit:
+    Type: Number
+    Default: 10
+    MinValue: 1
+    Description: Shared API Gateway burst throttling limit across all Lambda instances.
+
+Resources:
+  ContactHttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: $default
+      CorsConfiguration:
+        AllowOrigins: !Ref AllowedOrigins
+        AllowMethods:
+          - POST
+          - OPTIONS
+        AllowHeaders:
+          - Content-Type
+        AllowCredentials: false
+        MaxAge: 600
+      DefaultRouteSettings:
+        ThrottlingRateLimit: !Ref ThrottlingRateLimit
+        ThrottlingBurstLimit: !Ref ThrottlingBurstLimit
+
+  ContactFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../dist/aws-lambda
+      Handler: contact-lambda.handler
+      Runtime: nodejs22.x
+      Architectures:
+        - x86_64
+      MemorySize: 256
+      Timeout: 15
+      Environment:
+        Variables:
+          RESEND_API_KEY: !Sub '{{resolve:secretsmanager:${ResendSecretId}:SecretString:${ResendSecretJsonKey}}}'
+          CONTACT_FROM: !Ref ContactFrom
+          CONTACT_TO: !Ref ContactTo
+      Events:
+        PostContact:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref ContactHttpApi
+            Path: /api/contact
+            Method: POST
+
+Outputs:
+  ContactApiUrl:
+    Description: Public HTTPS endpoint to configure as PUBLIC_CONTACT_API_URL in AWS Amplify Hosting.
+    Value: !Sub 'https://${ContactHttpApi}.execute-api.${AWS::Region}.amazonaws.com/api/contact'
+  ContactHttpApiId:
+    Description: HTTP API Gateway v2 identifier.
+    Value: !Ref ContactHttpApi
+  ContactFunctionArn:
+    Description: Contact Lambda function ARN.
+    Value: !GetAtt ContactFunction.Arn
