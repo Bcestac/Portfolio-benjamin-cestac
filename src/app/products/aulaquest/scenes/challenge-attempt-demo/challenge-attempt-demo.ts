@@ -35,7 +35,7 @@ export class ChallengeAttemptDemo {
 
   private readonly submitBtn = viewChild<ElementRef<HTMLButtonElement>>('submitBtn');
   private readonly reopenBtn = viewChild<ElementRef<HTMLButtonElement>>('reopenBtn');
-  private readonly confirmDialog = viewChild<ElementRef<HTMLElement>>('confirmDialog');
+  private readonly confirmDialog = viewChild<ElementRef<HTMLDialogElement>>('confirmDialog');
   private readonly cancelBtn = viewChild<ElementRef<HTMLButtonElement>>('cancelBtn');
 
   private returnFocusEl: HTMLElement | null = null;
@@ -65,8 +65,16 @@ export class ChallengeAttemptDemo {
       if (!target) return;
 
       if (target === 'cancel') {
+        const dialog = this.confirmDialog()?.nativeElement;
         const cancel = this.cancelBtn()?.nativeElement;
-        if (this.confirming() && cancel) {
+        if (this.confirming() && dialog && cancel) {
+          if (!dialog.open) {
+            if (typeof dialog.showModal === 'function') {
+              dialog.showModal();
+            } else {
+              dialog.setAttribute('open', '');
+            }
+          }
           cancel.focus();
           this.pendingFocusTarget.set(null);
         }
@@ -126,8 +134,20 @@ export class ChallengeAttemptDemo {
 
   protected cancelConfirm(): void {
     if (!this.confirming()) return;
+    this.closeNativeDialog();
     this.confirming.set(false);
     this.pendingFocusTarget.set('trigger');
+  }
+
+  protected onDialogCancel(event: Event): void {
+    event.preventDefault();
+    this.cancelConfirm();
+  }
+
+  protected onDialogBackdropClick(event: MouseEvent): void {
+    if (event.target === this.confirmDialog()?.nativeElement) {
+      this.cancelConfirm();
+    }
   }
 
   protected onDialogKeydown(event: KeyboardEvent): void {
@@ -185,11 +205,24 @@ export class ChallengeAttemptDemo {
   }
 
   protected confirm(): void {
+    this.closeNativeDialog();
     this.saved.set({ ...this.form.getRawValue() });
     this.submitted.set(true);
     this.form.disable();
     this.confirming.set(false);
     this.pendingFocusTarget.set('reopen');
+  }
+
+  private closeNativeDialog(): void {
+    const dialog = this.confirmDialog()?.nativeElement;
+    if (!dialog) return;
+    if (typeof dialog.close === 'function') {
+      if (dialog.open) {
+        dialog.close();
+      }
+    } else {
+      dialog.removeAttribute('open');
+    }
   }
 
   protected reopen(): void {

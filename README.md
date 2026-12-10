@@ -88,16 +88,19 @@ aws secretsmanager create-secret \
 
 > **Rotation note**: `aws/template.yaml` injects `RESEND_API_KEY` using a CloudFormation Secrets Manager dynamic reference (`{{resolve:secretsmanager:...}}`). If you rotate the secret in Secrets Manager, re-deploy the SAM stack so Lambda picks up the updated value.
 
-### 2. Provision the Backend with AWS SAM
+### 2. Build & Provision the Backend with AWS SAM
+
+Build the standalone Lambda bundle into `dist/aws-lambda/` first (using the lockfile-pinned `esbuild` devDependency, without reinstalling Angular packages), then deploy `aws/template.yaml` directly (`CodeUri: ../dist/aws-lambda`):
 
 ```bash
-sam build -t aws/template.yaml
-sam deploy --guided --template-file .aws-sam/build/template.yaml
+npm ci --legacy-peer-deps
+npm run build:aws
+sam deploy --guided --template-file aws/template.yaml
 ```
 
 Key parameters:
 
-- `AllowedOrigins`: comma-separated origins allowed by HTTP API CORS (for example `https://yourdomain.com,https://main.<app-id>.amplifyapp.com`). Avoid `*` in production.
+- `AllowedOrigins`: comma-separated exact HTTPS origins allowed by HTTP API CORS (for example `https://yourdomain.com,https://main.<app-id>.amplifyapp.com`). Avoid `*` or `https://*` in production.
 - `ResendSecretId`: Secrets Manager secret name or ARN (for example `portfolio/resend-api-key`).
 - `ResendSecretJsonKey`: JSON key inside the secret string (defaults to `RESEND_API_KEY`).
 - `ContactFrom` / `ContactTo`: sender and recipient email addresses.
@@ -133,9 +136,9 @@ During `npm run build`, `scripts/inject-public-config.mjs` validates `PUBLIC_CON
 ### 4. CORS Origins & Amplify Branch / PR Previews
 
 - HTTP API Gateway handles CORS preflight `OPTIONS` requests automatically using `CorsConfiguration` in `aws/template.yaml`.
-- For **production**, include your custom domain and main Amplify domain in `AllowedOrigins`:
-  `https://yourdomain.com,https://main.<app-id>.amplifyapp.com`
-- For **branch deploys and PR previews** on Amplify (`https://<branch>.<app-id>.amplifyapp.com` or `https://pr-123.<app-id>.amplifyapp.com`), add the app-scoped wildcard origin `https://*.<app-id>.amplifyapp.com` to `AllowedOrigins` and ensure `PUBLIC_CONTACT_API_URL` is configured for all branches (or per branch to a staging API stack).
+- Pass **exact, full HTTPS origins separated by commas** in `AllowedOrigins` (HTTP API v2 CORS documents exact origins and broad `https://*` prefixes, not app-scoped subdomain wildcards; avoid `*` / `https://*` in production):
+  - **Production**: `https://yourdomain.com,https://main.<app-id>.amplifyapp.com`
+  - **Branch deploys and PR previews**: append each active preview's full HTTPS origin to `AllowedOrigins` (for example `https://yourdomain.com,https://main.<app-id>.amplifyapp.com,https://staging.<app-id>.amplifyapp.com,https://pr-123.<app-id>.amplifyapp.com`), and configure `PUBLIC_CONTACT_API_URL` for those branches (or point preview branches to a staging API stack).
 - Reference documentation:
   - [AWS SAM `HttpApiCorsConfiguration`](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/sam-property-httpapi-httpapicorsconfiguration.html)
   - [Amazon API Gateway HTTP API CORS](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-cors.html)

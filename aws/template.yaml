@@ -3,12 +3,13 @@ Transform: AWS::Serverless-2016-10-31
 Description: >
   Portfolio contact API (AWS HTTP API Gateway v2 + Node.js Lambda) reusing api/contact.ts
   with configured CORS origins, Secrets Manager reference for RESEND_API_KEY, and stage throttling.
+  Build the standalone Lambda artifact with `npm run build:aws` before deploying this template.
 
 Parameters:
   AllowedOrigins:
     Type: CommaDelimitedList
     Description: >
-      Comma-separated browser origins allowed by HTTP API CORS (for example,
+      Comma-separated exact HTTPS browser origins allowed by HTTP API CORS (for example,
       https://yourdomain.com,https://main.<app-id>.amplifyapp.com). Avoid wildcard "*" in production.
   ResendSecretId:
     Type: String
@@ -60,7 +61,7 @@ Resources:
   ContactFunction:
     Type: AWS::Serverless::Function
     Properties:
-      CodeUri: ..
+      CodeUri: ../dist/aws-lambda
       Handler: contact-lambda.handler
       Runtime: nodejs22.x
       Architectures:
@@ -79,14 +80,6 @@ Resources:
             ApiId: !Ref ContactHttpApi
             Path: /api/contact
             Method: POST
-    Metadata:
-      BuildMethod: esbuild
-      BuildProperties:
-        Minify: true
-        Target: es2022
-        Sourcemap: true
-        EntryPoints:
-          - aws/contact-lambda.ts
 
 Outputs:
   ContactApiUrl:

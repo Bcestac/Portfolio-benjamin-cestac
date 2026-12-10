@@ -180,7 +180,13 @@ describe('aws/contact-lambda', () => {
     assert.deepEqual(JSON.parse(result.body), { error: 'payload_too_large' });
   });
 
-  it('validates SAM template configuration and esbuild Lambda artifact locally', async () => {
+  it('validates SAM template configuration, direct esbuild dependency, and deployable Lambda artifact locally', async () => {
+    const pkg = JSON.parse(readFileSync(path.join(rootDir, 'package.json'), 'utf8'));
+    assert.ok(
+      typeof pkg.devDependencies?.esbuild === 'string' && pkg.devDependencies.esbuild.length > 0,
+      'esbuild must be declared as a direct devDependency for build:aws',
+    );
+
     const templatePath = path.join(rootDir, 'aws', 'template.yaml');
     const template = readFileSync(templatePath, 'utf8');
 
@@ -193,10 +199,13 @@ describe('aws/contact-lambda', () => {
     assert.match(template, /ThrottlingRateLimit:\s*!Ref ThrottlingRateLimit/);
     assert.match(template, /ThrottlingBurstLimit:\s*!Ref ThrottlingBurstLimit/);
     assert.match(template, /Type:\s*AWS::Serverless::Function/);
+    assert.match(template, /CodeUri:\s*\.\.\/dist\/aws-lambda/);
     assert.match(template, /Runtime:\s*nodejs22\.x/);
     assert.match(template, /Handler:\s*contact-lambda\.handler/);
-    assert.match(template, /BuildMethod:\s*esbuild/);
-    assert.match(template, /EntryPoints:\s*\r?\n\s*-\s*aws\/contact-lambda\.ts/);
+    assert.ok(
+      !/BuildMethod:\s*esbuild/.test(template),
+      'SAM template should deploy the single prebuilt dist/aws-lambda artifact instead of running a second npm/esbuild path',
+    );
     assert.match(template, /Path:\s*\/api\/contact/);
     assert.match(template, /Method:\s*POST/);
     assert.match(
@@ -206,13 +215,13 @@ describe('aws/contact-lambda', () => {
     assert.match(template, /ContactApiUrl:/);
     assert.ok(!/re_[A-Za-z0-9]{10,}/.test(template), 'Template must never contain real Resend keys');
 
-    // Bundle Lambda locally with esbuild and invoke the compiled CJS handler
+    // Bundle Lambda locally with esbuild into dist/aws-lambda (matching CodeUri) and invoke it
     execFileSync(process.execPath, [path.join(rootDir, 'scripts', 'build-aws-lambda.mjs')], {
       cwd: rootDir,
       stdio: 'pipe',
     });
 
-    const bundlePath = path.join(rootDir, 'dist', 'aws-lambda', 'contact-lambda.js');
+    const bundlePath = path.resolve(path.dirname(templatePath), '../dist/aws-lambda', 'contact-lambda.js');
     delete require.cache[bundlePath];
     const bundled = require(bundlePath);
     assert.equal(typeof bundled.handler, 'function');

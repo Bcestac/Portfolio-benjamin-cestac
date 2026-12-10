@@ -1,6 +1,6 @@
 <aq-frame>
   <div class="screen">
-    <header class="top" [attr.inert]="confirming() ? '' : null">
+    <header class="top">
       <div class="top__title">
         <h2>{{ i18n.t('aq.attempt.title') }}</h2>
         <span class="aq-badge">{{ i18n.t('aq.result.challenge') }}</span>
@@ -20,7 +20,7 @@
       </div>
     </header>
 
-    <div class="workspace aq-card" [formGroup]="form" role="group" [attr.aria-label]="i18n.t('aq.attempt.workspace')" [attr.inert]="confirming() ? '' : null">
+    <div class="workspace aq-card" [formGroup]="form" role="group" [attr.aria-label]="i18n.t('aq.attempt.workspace')">
       <ul class="tree" role="tablist" [attr.aria-label]="i18n.t('aq.attempt.files')" aria-orientation="vertical">
         @for (f of files; track f.id) {
           <li>
@@ -41,31 +41,33 @@
       </div>
     </div>
 
-    <p class="status" role="status" aria-live="polite" [class.is-warn]="status() === 'unsaved'" [attr.inert]="confirming() ? '' : null">
+    <p class="status" role="status" aria-live="polite" [class.is-warn]="status() === 'unsaved'">
       {{ i18n.t('aq.attempt.status.' + status()) }}
       @if (justSaved()) { <span class="ok">✓ {{ i18n.t('aq.attempt.savedToast') }}</span> }
     </p>
 
     @if (confirming()) {
-      <div class="scrim" aria-hidden="true" (click)="cancelConfirm()"></div>
-      <div
+      <dialog
         #confirmDialog
         class="dialog aq-card"
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="aq-submit-title"
         aria-describedby="aq-submit-subtitle aq-submit-body"
-        tabindex="-1"
+        (cancel)="onDialogCancel($event)"
+        (click)="onDialogBackdropClick($event)"
         (keydown)="onDialogKeydown($event)"
       >
-        <h3 id="aq-submit-title">{{ i18n.t('aq.attempt.confirmTitle') }}</h3>
-        <p id="aq-submit-subtitle" class="muted">{{ i18n.t('aq.attempt.confirmSubtitle') }}</p>
-        <p id="aq-submit-body">{{ i18n.t('aq.attempt.confirmBody') }}</p>
-        <div class="dialog__actions">
-          <button #cancelBtn type="button" class="aq-btn" (click)="cancelConfirm()">{{ i18n.t('aq.attempt.cancel') }}</button>
-          <button #confirmBtn type="button" class="aq-btn aq-btn--primary" (click)="confirm()">{{ i18n.t('aq.attempt.confirm') }}</button>
+        <div class="dialog__surface">
+          <h3 id="aq-submit-title">{{ i18n.t('aq.attempt.confirmTitle') }}</h3>
+          <p id="aq-submit-subtitle" class="muted">{{ i18n.t('aq.attempt.confirmSubtitle') }}</p>
+          <p id="aq-submit-body">{{ i18n.t('aq.attempt.confirmBody') }}</p>
+          <div class="dialog__actions">
+            <button #cancelBtn type="button" class="aq-btn" autofocus (click)="cancelConfirm()">{{ i18n.t('aq.attempt.cancel') }}</button>
+            <button #confirmBtn type="button" class="aq-btn aq-btn--primary" (click)="confirm()">{{ i18n.t('aq.attempt.confirm') }}</button>
+          </div>
         </div>
-      </div>
+      </dialog>
     }
   </div>
 </aq-frame>
