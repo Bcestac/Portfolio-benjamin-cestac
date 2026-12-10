@@ -56,7 +56,7 @@
       "learning-platform": {
         "name": "Aulaquest",
         "type": "Collaborative academic project · Full Stack",
-        "summary": "Educational platform that turns courses into interactive worlds: each subject is a map of units and challenges that unlock step by step, with experience, coins, rewards and AI tools for students, teachers and institutions. Built as 12 microservices by an agile team of 112 people. I worked on the challenge engine and the services around it.",
+        "summary": "Educational platform that turns courses into interactive worlds: each subject is a map of units and challenges that unlock step by step, with experience, coins, rewards and AI tools for students, teachers and institutions. Built as 12 microservices by an agile team of 112 people. I worked on the challenge engine and the services around it. The Java and Spring Boot engine manages attempts and calculates XP from weighted rubrics. Regrading is idempotent, and services exchange grading and reward events through Kafka.",
         "problem": "Students often drop out of the virtual classroom where they study. Aulaquest keeps everything in one place: they solve challenges, get graded and earn experience without ever leaving the platform.",
         "contributions": [
           "Challenge engine and attempt lifecycle management.",
@@ -124,7 +124,7 @@
       "pokemon-deck-builder": {
         "name": "Pokémon TCG",
         "type": "Academic project · Full Stack",
-        "summary": "A full stack app to build Pokémon card decks and simulate matches against bots or other players.",
+        "summary": "A full stack app to build Pokémon card decks and simulate matches against bots or other players. Angular validates decks as cards are added and saves them through a Spring Boot REST API. In multiplayer, actions sync over WebSocket and the client reloads the full match state on reconnect.",
         "problem": "Playing the TCG means knowing and respecting many rules: copy limits, deck size, energies, turns and damage. Building a deck or playing online without a tool that enforces them leads to illegal decks, invalid moves and out-of-sync matches. The app checks every rule as you build the deck and lets an engine decide which moves are legal, with the same state for both players.",
         "contributions": [
           "Card catalog with search filters and card preview.",
